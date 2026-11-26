@@ -22,6 +22,16 @@ public class WeaponData : ScriptableObject
     [FormerlySerializedAs("ammoOnEquip")]
     [SerializeField, Min(0)] private int maxAmmo = 3;
 
+    [Header("재장전")]
+    [Tooltip("이 무기를 들면 재장전 카드를 이 카드의 사본으로 바꿉니다. 비우면 기본 재장전 카드를 그대로 씁니다.")]
+    [SerializeField] private CardData reloadCard;
+    [Tooltip("재장전 카드 한 번에 채우는 탄약. 0이면 최대 탄약까지 전부 (산탄총은 1)")]
+    [SerializeField, Min(0)] private int reloadAmount;
+
+    [Header("사용 횟수 제한 (충전식 무기)")]
+    [Tooltip("한 런에서 이 무기로 사격할 수 있는 횟수. 다 쓰면 기본 무기로 돌아가고 이 무기로 바꾸는 카드는 덱에서 빠집니다. 0이면 제한 없음")]
+    [SerializeField, Min(0)] private int shotLimit;
+
     [Header("초탄 · 막탄")]
     [Tooltip("켜면 재장전 후 처음 탄약을 쓰는 카드(초탄)와 탄창을 비우는 카드(막탄) 판정이 이 무기에 적용됩니다.")]
     [SerializeField] private bool usesAmmoBoundary;
@@ -36,6 +46,9 @@ public class WeaponData : ScriptableObject
     public string WeaponName => weaponName;
     public CardData ShootingCard => shootingCard;
     public int MaxAmmo => Mathf.Max(0, maxAmmo);
+    public CardData ReloadCard => reloadCard;
+    public int ReloadAmount => Mathf.Max(0, reloadAmount);
+    public int ShotLimit => Mathf.Max(0, shotLimit);
     public bool UsesAmmoBoundary => usesAmmoBoundary;
 
     public WeaponUpgradeType UpgradeType => upgradeType;

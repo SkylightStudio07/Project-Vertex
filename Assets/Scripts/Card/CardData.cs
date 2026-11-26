@@ -79,6 +79,19 @@ public class CardData : ScriptableObject
         return copy;
     }
 
+    [Tooltip("켜면 전투 중 든 무기의 재장전 카드(WeaponData.reloadCard)로 바뀐다. 무기마다 재장전 비용 · 장전량이 다르다")]
+    [SerializeField] private bool isWeaponReloadCard;
+    public bool IsWeaponReloadCard => isWeaponReloadCard;
+
+    // 무기 재장전 카드로 바꾼 사본. 강화 여부는 원래 카드 것을 잇는다.
+    public CardData CreateReloadVariant(CardData template)
+    {
+        var copy = Instantiate(template);
+        copy.isWeaponReloadCard = true;
+        copy.isUpgraded = isUpgraded;
+        return copy;
+    }
+
     [Header("카드 설명 및 효과")]
     // {인덱스.필드명} 토큰 지원 — GetFullDescription() 참고. 기본/강화 공용 템플릿 하나만 작성.
     // EffectTokenHint가 인스펙터에 사용 가능 토큰 목록과 치환 미리보기를 띄워준다.

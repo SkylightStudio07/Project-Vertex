@@ -1,0 +1,43 @@
+Built-in image_gen tool; actual prompts in call order.
+
+=== 1. Beam_Frames ===
+Use case: stylized-concept.
+Asset type: painted railgun beam body animation direction sheet, Beam_Frames.png.
+The three input images are COLOR AND PAINTED ENERGY TEXTURE REFERENCES ONLY. Do not depict the character, gun, background, muzzle flare or impact from them.
+Draw a 2048 x 1536 raster image, opaque PURE BLACK #000000 background. EXACTLY SIX equal horizontal rows, each 2048 x 256, with NO panel outlines, labels or text. Six temporal frames of the SAME straight horizontal railgun energy beam, lasting roughly 0.3 seconds total. Row centerlines y=128,384,640,896,1152,1408. Each beam travels ALL THE WAY from left image edge to right image edge. Uniform thickness and brightness along its full length, NO head, tail, rounded cap, source, taper or muzzle flash. Left and right edges should join seamlessly.
+Painted animation energy matching reference mint/emerald plasma: almost white solid center, bright mint inner light, deep emerald outer glow that fades softly to absolute black. Subtle hand-painted ripples in upper/lower edge; thin irregular lightning filaments winding around the STRAIGHT core. The body itself must never bend. Organic painted light, no geometric primitives or outlines.
+ROW 1 ignition: thin blinding white line, barely any electricity, total luminous thickness about 30 px.
+ROW 2 PEAK: strong solid almost-white core 40 px thick, broad emerald/mint light, most wrapping lightning filaments, total thickness including glow 170 px.
+ROW 3 sustain: slightly thinner white core and winding electricity, total thickness 130 px.
+ROW 4 cooling: mint core, edge beginning to split, total thickness 90 px.
+ROW 5 dispersal: broken threadlike core, dim emerald afterglow, total thickness 60 px.
+ROW 6 afterglow: very faint green thread and sparse tiny discharge points, total thickness 30 px. This last frame must visibly be much dimmer than the first.
+Keep every effect fully within its own row, reaching absolute black well before row boundaries, with generous black gutters. No vertical overlap. No brightest hotspot anywhere along length.
+Avoid orange, yellow, purple, black ink outlines, circular lens flare, hexagonal bokeh, curved beam, smoke, gunpowder sparks, characters, guns, text, numbers, borders, watermark, SVG, vector art. Only the six painted beam strips on absolute black.
+
+=== 2. Pierce_Frames ===
+Use case: stylized-concept.
+Asset type: Pierce_Frames.png, painted railgun penetration burst animation direction sheet.
+Input images: three supplied character/gun frames are ONLY emerald/mint COLOR and PAINTED PLASMA TEXTURE references; never reproduce their objects or background.
+Create an opaque PURE BLACK #000000 raster canvas EXACTLY 2304 x 1536, three equal columns and two equal rows, SIX equal 768 x 768 cells, chronological order top left, top middle, top right, bottom left, bottom middle, bottom right. No visible grid, no cell borders, no text. A coherent six-frame animation of one SIDE-VIEW green railgun piercing impact. The invisible straight beam travels from LEFT to RIGHT. Every frame has exactly the SAME contact anchor at x=307 y=384 relative to its cell: 40% cell width, 50% cell height. This is where the small white center or ellipse center must be. Do not horizontally center the anchor.
+Almost-white core, brilliant mint hot light, deep emerald outer light fading softly to absolute black. Painted animation plasma with shaped tapered light shards and fine irregular electricity, matching supplied references. Organic asymmetric bursts, upper and lower silhouette different. No outlines.
+Cell 1: tiny near-white contact glint and short crosslike flash, a few short mint rays, maximum size 120 px, lots of black.
+Cell 2 PEAK: luminous WHITE center at the contact anchor, a VERTICALLY STANDING NARROW ELLIPTICAL SHOCK RING viewed SIDE ON (about 100 px wide, 480 px tall), a forceful bundle of irregular emerald/mint plasma shards streaming MUCH FARTHER RIGHT than left, short leftward backwash. Whole effect about 600 px across and 540 px tall including soft glow. Rightmost streaks stop before x=710, leftmost before x=85, top before y=90, bottom before y=680. Thin ring, not a giant circular orb or lens flare. Central flare localized, no solid horizontal beam crossing cell.
+Cell 3: same anchored contact, shock ellipse expands slightly and thins, rightward shard streams fork and split, dimmer white center.
+Cell 4: center cooling to mint, shorter discharges spring around contact irregularly in all directions, ring fading, overall smaller.
+Cell 5: ring is just broken thin arcs, scattered right-biased green light splinters, lower brightness.
+Cell 6: very faint small green afterglow and sparse tiny discharge dots, clearly nearly vanished, plenty of black.
+ALL light including glow must decay COMPLETELY to pure black well before EVERY cell border; no clipping or touching neighboring cells. At least 40 px absolutely black gutter inside each border. Keep the peak brightest and all other frames forming ignition > peak > expansion > cooling > breakup > near darkness.
+Avoid guns, characters, scenery, orange, yellow, purple, smoke, fire, gunpowder sparks, circles facing camera, round lens flares, bokeh, hexagons, geometric assembly, SVG, vector art, text, numbers, watermark. Only six isolated painted energy bursts on black.
+
+=== 3. Battle_Beam ===
+Use case: compositing.
+Asset type: Battle_Beam.png, 1920 x 1080 in-game railgun direction mockup.
+Input image 1 is the EDIT TARGET, the exact current battle screenshot. Input image 2 is the painted six-row beam sheet. Input image 3 is the six-cell penetration burst sheet.
+Preserve input image 1's entire composition, framing, camera, characters, gun, enemy, flowers, environment, all Korean UI text and numbers, cards, tooltip and all HUD exactly. Change only the added railgun light effects and very faint green reflected light.
+Take ONLY row 2 (peak) of image 2, and ONLY cell 2 (top middle, peak) of image 3. Overlay them ADDITIVELY so their black backgrounds vanish. Do not show the black rectangles, the other frames or any sheets in the battle scene.
+The straight horizontal white-core mint/emerald beam starts from the existing muzzle plasma's tip at approximately (640,500), travels dead straight horizontally to the enemy torso near (1450,500), penetrates it, and continues visibly UNBROKEN ALL THE WAY TO THE RIGHT SCREEN EDGE at x=1919. It must NOT terminate at the enemy. It must NOT taper off before screen edge. No new muzzle flare; keep the muzzle plasma already in image 1.
+At 1920x1080 scale, beam total height INCLUDING glow 60-80 pixels; almost-white central core 14-20 pixels thick; thin irregular mint lightning winding around the straight core. Uniform core thickness and brightness all along length, no bulges or head/tail. All effects retain painted animation surface from images 2 and 3, white center > mint > deep emerald fading edge.
+Place the peak penetration burst from image 3 ON TOP of enemy torso with its contact anchor at (1450,500). Total burst visible size about 200-260 pixels; a narrow vertical ellipse shock ring, localized white center, asymmetric long plasma shard streaks traveling RIGHT with short LEFT backwash. Side view. Keep the enemy recognizable outside the luminous impact.
+Add only VERY FAINT green reflected light on the existing ground below the beam and on the existing enemy. No new scenery or floor design. The original blue nighttime mood stays the same.
+No orange/yellow/purple additions, smoke, new guns, new characters, lens flare circles, bokeh, text changes, border, watermark, SVG, vector shapes. Only add these small-scale beam and impact light effects to image 1. Exact target image size 1920 x 1080.

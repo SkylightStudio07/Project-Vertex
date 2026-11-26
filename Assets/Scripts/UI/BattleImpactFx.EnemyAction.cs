@@ -180,19 +180,23 @@ public partial class BattleImpactFx
         {
             case IntentType.Attack:
                 if (data == null) break;
+                // 행동별 모션이 있으면 발사 프레임 · 속도 · 총구 위치를 그 모션 것으로 쓴다
+                var motion = data.MotionFor(action);
+                int[] fireFrames = motion != null ? motion.fireFrames : data.muzzleFireFrames;
+                float fireFps = motion != null ? motion.frameRate : data.attackFrameRate;
                 if (!string.IsNullOrEmpty(data.playerHitSheet))
                     DOVirtual.DelayedCall(Mathf.Max(0f, landingIn), () => { if (this != null) PlayerHitSheet(data); }, false).SetLink(gameObject);
                 if (data.attackFx == EnemyAttackFx.Gunshot)
                 {
                     // 시트의 발사 프레임마다 한 발씩 (점사). 지정이 없으면 피해가 들어가는 순간 한 발
-                    var frames = data.muzzleFireFrames;
-                    if (frames != null && frames.Length > 0 && data.attackFrameRate > 0f)
+                    var frames = fireFrames;
+                    if (frames != null && frames.Length > 0 && fireFps > 0f)
                         foreach (int f in frames)
-                            DOVirtual.DelayedCall(f / data.attackFrameRate, () => { if (this != null && view != null) FireGunshot(view, data); }, false).SetLink(gameObject);
+                            DOVirtual.DelayedCall(motion != null ? motion.TimeOfFrame(f) : f / fireFps, () => { if (this != null && view != null) FireGunshot(view, data, motion); }, false).SetLink(gameObject);
                     else
-                        DOVirtual.DelayedCall(Mathf.Max(0f, landingIn - 0.02f), () => { if (this != null && view != null) FireGunshot(view, data); }, false).SetLink(gameObject);
+                        DOVirtual.DelayedCall(Mathf.Max(0f, landingIn - 0.02f), () => { if (this != null && view != null) FireGunshot(view, data, motion); }, false).SetLink(gameObject);
                 }
-                else if (data.attackFx == EnemyAttackFx.Melee)
+                else if (data.attackFx == EnemyAttackFx.Melee && motion == null) // 궤적 · 휘두르기 시트는 기본 공격 시트에 맞춰 그린 것
                 {
                     // 시트의 휘두르는 프레임마다 한 줄씩. 지정이 없으면 피해가 들어가기 직전에 한 줄
                     var frames = data.muzzleFireFrames;
@@ -205,9 +209,9 @@ public partial class BattleImpactFx
                 else if (data.attackFx == EnemyAttackFx.Artillery && DrawsArtillery(enemy))
                 {
                     // 포구에서 솟아 화면 위로 나갔다가 (발사 프레임), 착탄 직전에 플레이어 머리 위에서 내리꽂힌다
-                    if (data.muzzleFireFrames != null && data.muzzleFireFrames.Length > 0 && data.attackFrameRate > 0f)
+                    if (fireFrames != null && fireFrames.Length > 0 && fireFps > 0f)
                     {
-                        float fireAt = data.muzzleFireFrames[0] / data.attackFrameRate;
+                        float fireAt = motion != null ? motion.TimeOfFrame(fireFrames[0]) : fireFrames[0] / fireFps;
                         DOVirtual.DelayedCall(fireAt, () => { if (this != null && view != null) LaunchShell(view, data); }, false).SetLink(gameObject);
                     }
                     DOVirtual.DelayedCall(Mathf.Max(0f, landingIn - shellFallTime), () => { if (this != null) FireArtillery(); }, false).SetLink(gameObject);
@@ -226,13 +230,14 @@ public partial class BattleImpactFx
         => enemy?.Data != null && enemy.Data.attackFx == EnemyAttackFx.Artillery && ActionSprites("Blast").Length > 0;
 
     // 사격: 총구 섬광 + 탄도선 (적은 왼쪽을 보고 쏜다)
-    private void FireGunshot(EnemyView view, EnemyData data)
+    private void FireGunshot(EnemyView view, EnemyData data, EnemyData.ActionMotion motion = null)
     {
-        Vector2 muzzle = PointInRect(view.SpriteRect, data.muzzleAnchor);
+        Vector2 muzzle = PointInRect(view.SpriteRect, motion != null && motion.overrideMuzzle ? motion.muzzleAnchor : data.muzzleAnchor);
+        bool flashDrawn = motion != null ? motion.sheetDrawsMuzzleFlash : data.sheetDrawsMuzzleFlash;
         Vector2 target = PlayerPoint() + new Vector2(Random.Range(-20f, 20f), Random.Range(-70f, -20f));
 
         var flashes = ActionSprites("Flash");
-        if (flashes.Length > 0 && !data.sheetDrawsMuzzleFlash)
+        if (flashes.Length > 0 && !flashDrawn)
         {
             var flash = MakeImage("EnemyMuzzleFlash", flashes[Random.Range(0, flashes.Length)], true);
             var rt = flash.rectTransform;

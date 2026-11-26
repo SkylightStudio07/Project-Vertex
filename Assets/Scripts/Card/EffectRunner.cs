@@ -54,7 +54,7 @@ public static class EffectRunner
             switch (effect)
             {
                 case ReloadAmmoEffect:
-                    context.State?.ReloadAmmo();
+                    context.State?.ReloadAmmo(byCard: true);
                     break;
                 case ChangeWeaponEffect change:
                     context.State?.PreviewWeaponReload(change.weapon);

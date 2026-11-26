@@ -66,6 +66,52 @@ public class EnemyData : ScriptableObject
     [Tooltip("공격 애니메이션 초당 프레임 수 (기본 16 FPS)")]
     public float attackFrameRate = 16f;
 
+    [Header("행동별 모션 (엘리트 · 보스의 추가 모션)")]
+    [Tooltip("여기 적힌 행동은 attackFrames 대신 이 시트를 재생한다. 강화 · 방어 행동에도 쓸 수 있다")]
+    public List<ActionMotion> actionMotions = new();
+
+    [System.Serializable]
+    public class ActionMotion
+    {
+        public EnemyAction action;
+        public Sprite[] frames;
+        public float frameRate = 24f;
+        [Tooltip("대기 그림 대비 크기 배율 (칸 높이 ÷ 대기 칸 높이). 0이면 공격 시트와 같은 배율(AttackScaleMultiplier)")]
+        public float scale;
+        [Tooltip("모션을 시작하고 몇 초 뒤에 효과가 들어가는지. 음수면 적 기본값(attackHitDelay)")]
+        public float hitDelay = -1f;
+        [Tooltip("총 · 포가 나가는 프레임 (0부터). 비우면 피해가 들어가는 순간 한 번")]
+        public int[] fireFrames = new int[0];
+        [Tooltip("켜면 아래 총구 위치를 쓴다 (끄면 적 기본 muzzleAnchor)")]
+        public bool overrideMuzzle;
+        public Vector2 muzzleAnchor = new(0.12f, 0.6f);
+        [Tooltip("시트에 총구 섬광이 이미 그려져 있으면 켠다 (탄도선만 긋는다)")]
+        public bool sheetDrawsMuzzleFlash;
+
+        [Tooltip("프레임별 표시 길이 배수 (비우면 전부 1). 느린 구간을 장수를 줄여 담았을 때 2로 둔다")]
+        public float[] holds = new float[0];
+
+        public bool HasFrames => frames != null && frames.Length > 0;
+        public float Duration => TimeOfFrame(HasFrames ? frames.Length : 0);
+
+        // 모션을 시작하고 이 프레임이 뜰 때까지 걸리는 시간 (holds 반영)
+        public float TimeOfFrame(int frame)
+        {
+            float ticks = 0f;
+            for (int i = 0; i < frame; i++) ticks += holds != null && i < holds.Length && holds[i] > 0f ? holds[i] : 1f;
+            return ticks / Mathf.Max(1f, frameRate);
+        }
+    }
+
+    // 이 행동에 따로 지정한 모션. 없으면 null (기본 공격 시트를 쓴다)
+    public ActionMotion MotionFor(EnemyAction action)
+    {
+        if (action == null || actionMotions == null) return null;
+        foreach (var m in actionMotions)
+            if (m != null && m.action == action && m.HasFrames) return m;
+        return null;
+    }
+
     [Header("격퇴 후 대화 (비우면 평소처럼 사라진다)")]
     [Tooltip("채우면 쓰러뜨려도 그 자리에 서 있고, 보상 화면을 닫은 뒤 클릭하면 대화할 수 있다 (호감도 · 합류)")]
     public DefeatedTalkData defeatedTalk;

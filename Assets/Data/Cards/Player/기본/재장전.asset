@@ -18,6 +18,7 @@ MonoBehaviour:
   cardRarity: 0
   cardOwner: 0
   isWeaponShootingCard: 0
+  isWeaponReloadCard: 1
   cardDescription: "현재 총기의 최대 탄약으로 재장전합니다."
   useMode: 0
   isUpgraded: 0
@@ -33,14 +34,14 @@ MonoBehaviour:
     isRetain: 0
   upgradedState:
     cardName: "\uC7AC\uC7A5\uC804+"
-    energyCost: 0
+    energyCost: 1
     ammoCost: 0
     effects:
     - rid: 4680130923130519621
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
-    isRetain: 0
+    isRetain: 1
   useAnimation: {fileID: 0}
   useSFX: {fileID: 0}
   references:

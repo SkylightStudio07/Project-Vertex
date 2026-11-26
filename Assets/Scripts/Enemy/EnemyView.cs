@@ -663,6 +663,17 @@ public class EnemyView : MonoBehaviour
         if (_rect == null) return;
         if (Instance != null && !Instance.PlaysAttackMotionNow) return;
 
+        // 행동별 모션(EnemyData.actionMotions): 그 시트만 제자리에서 재생한다 — 돌진 · 몸놀림 · 땅 파임은 기본 공격 시트 전용
+        var ownMotion = Instance?.CurrentMotion;
+        if (ownMotion != null && enemyImage != null)
+        {
+            var mp = enemyImage.GetComponent<PoseSequencePlayer>();
+            if (mp == null) mp = enemyImage.gameObject.AddComponent<PoseSequencePlayer>();
+            mp.Play(ownMotion.frames, Instance.AttackFrameRate, Instance.AttackScale,
+                    ownMotion.holds != null && ownMotion.holds.Length > 0 ? ownMotion.holds : null);
+            return;
+        }
+
         // 키프레임 공격(포즈 몇 장 + 반동 · 돌진): 제자리 돌진 · 움찔 없이 키프레임이 움직임을 다 맡는다
         if (Instance?.Data != null && Instance.Data.HasAttackKeyframes && enemyImage != null)
         {
@@ -679,8 +690,7 @@ public class EnemyView : MonoBehaviour
             if (seqPlayer == null) seqPlayer = enemyImage.gameObject.AddComponent<PoseSequencePlayer>();
             var swingOverlay = enemyImage.GetComponent<BatSwingOverlay>();
             if (swingOverlay != null) swingOverlay.EnsurePlayerBinding();
-            seqPlayer.Play(Instance.AttackFrames, Instance.AttackFrameRate,
-                           Instance.Data != null ? Instance.Data.AttackScaleMultiplier : 1f); // 시트 여백 차이 보정
+            seqPlayer.Play(Instance.AttackFrames, Instance.AttackFrameRate, Instance.AttackScale); // 시트 여백 차이 보정
             ScheduleGroundFx();
         }
 

@@ -97,10 +97,13 @@ public class BattleState
     }
 
     // 일반 탄약 획득과 구분되는 재장전 진입점. 총기가 없으면 탄약을 변경하지 않는다.
-    public bool ReloadAmmo()
+    // byCard: 재장전 카드로 하는 재장전. 무기에 장전량(WeaponData.ReloadAmount)이 있으면 그만큼만 채운다.
+    // 무기 전환 · 탄창 확장 · 전투 시작은 항상 가득 채운다.
+    public bool ReloadAmmo(bool byCard = false)
     {
         if (Player == null || CurrentWeapon == null) return false;
-        Ammo = MaxAmmo;
+        int partial = byCard ? CurrentWeapon.ReloadAmount : 0;
+        Ammo = partial > 0 ? System.Math.Max(Ammo, System.Math.Min(Ammo + partial, MaxAmmo)) : MaxAmmo;
         FirstAmmoUseAvailable = true;
         LastAmmoUseAvailable = true;
         if (!_ammoPreview)
@@ -113,8 +116,10 @@ public class BattleState
     public CardData CreateCard(CardData template)
     {
         if (template == null) return null;
+        var reload = template.IsWeaponReloadCard ? ReloadTemplate() : null;
         var card = template.IsWeaponShootingCard && CurrentWeapon?.ShootingCard != null
             ? template.CreateWeaponVariant(CurrentWeapon.ShootingCard)
+            : reload != null ? template.CreateReloadVariant(reload)
             : UnityEngine.Object.Instantiate(template);
         _runtimeCards.Add(card);
         return card;
@@ -136,11 +141,32 @@ public class BattleState
         return ReloadAmmo();
     }
 
+    // 무기별 재장전 카드. 무기에 지정이 없으면 기본 재장전 카드(BaseReloadCard)로 돌아간다
+    public CardData BaseReloadCard;
+    private CardData ReloadTemplate() => CurrentWeapon?.ReloadCard != null ? CurrentWeapon.ReloadCard : BaseReloadCard;
+
     private void ReplaceShootingCards(List<CardData> pile)
     {
         for (int i = 0; i < pile.Count; i++)
-            if (pile[i] != null && pile[i].IsWeaponShootingCard)
+            if (pile[i] != null && (pile[i].IsWeaponShootingCard || pile[i].IsWeaponReloadCard))
                 pile[i] = CreateCard(pile[i]);
+    }
+
+    // 이 무기로 바꾸는 카드를 전투 더미에서 모두 뺀다 (사용 횟수를 다 쓴 충전식 무기)
+    public int RemoveWeaponChangeCards(WeaponData weapon)
+    {
+        int n = 0;
+        foreach (var pile in new[] { Hand, DrawPile, DiscardPile, ExhaustPile })
+            n += pile.RemoveAll(c => ChangesWeaponTo(c, weapon));
+        return n;
+    }
+
+    public static bool ChangesWeaponTo(CardData card, WeaponData weapon)
+    {
+        if (card == null || weapon == null || card.ActiveEffects == null) return false;
+        foreach (var e in card.ActiveEffects)
+            if (e is ChangeWeaponEffect change && change.weapon == weapon) return true;
+        return false;
     }
 
     public void ReleaseRuntimeCards()

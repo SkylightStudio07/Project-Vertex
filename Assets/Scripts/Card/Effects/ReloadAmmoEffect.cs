@@ -8,6 +8,6 @@ public class ReloadAmmoEffect : CardEffect
     {
         if (context?.State == null) return;
         bool empty = context.State.Ammo == 0;
-        if (context.State.ReloadAmmo() && empty) EffectRunner.ExecuteImmediate(effectsWhenEmpty, context);
+        if (context.State.ReloadAmmo(byCard: true) && empty) EffectRunner.ExecuteImmediate(effectsWhenEmpty, context);
     }
 }

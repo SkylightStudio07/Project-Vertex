@@ -84,6 +84,7 @@ public class DeckManager : MonoBehaviour
     {
         // SO 원본이 오염되지 않도록 Instantiate로 복사
         PlayerDeck = new List<CardData>();
+        WeaponCharges.Reset(); // 충전식 무기 사용 횟수는 런 단위
         for (int i = 0; i < 5; i++)
         {
             PlayerDeck.Add(CopyForRun(strikeCard));

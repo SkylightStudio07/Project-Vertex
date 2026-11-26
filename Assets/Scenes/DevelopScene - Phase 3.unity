@@ -4303,7 +4303,7 @@ MonoBehaviour:
   _defaultDrawCount: 5
   _defaultWeapon: {fileID: 11400000, guid: 59d36d0a3a61cc247b3da2a24b699db7, type: 2}
   _passiveDebugView: []
-  _attackImpactTimeout: 0.8
+  _attackImpactTimeout: 2.5
   _lethalWindupDuration: 0.55
   _turnBanner: {fileID: 1901336938}
   _lungeOutWaitDuration: 0.2
@@ -11344,6 +11344,57 @@ MonoBehaviour:
     - frame: 12
       muzzle: {x: 645, y: 511}
       angle: 9
+  - sheet: {fileID: 2800000, guid: 4196d9420da32894fb7f455d7fdf5263, type: 3}
+    frameSize: {x: 832, y: 1216}
+    shots:
+    - frame: 9
+      muzzle: {x: 751, y: 348}
+      angle: 0
+    track: []
+    shotClips:
+    - {fileID: 8300000, guid: 586f9b1b3afad1b4fbe497ecec6d3c7b, type: 3}
+  - sheet: {fileID: 2800000, guid: ea27b29279e00294bbc2b825be45a5e3, type: 3}
+    frameSize: {x: 1700, y: 1216}
+    shots:
+    - frame: 22
+      muzzle: {x: 1500, y: 454}
+      angle: 0
+    track: []
+    flashDrawnInSheet: 1
+    shotClips:
+    - {fileID: 8300000, guid: 36cea442f62a39041a79f1ab8dbe3f1b, type: 3}
+    startClip: {fileID: 8300000, guid: aed5a4a17327a0b4eb5bddea44462883, type: 3}
+    startClipFrame: 7
+  - sheet: {fileID: 2800000, guid: ee422ca2491ceec428f19a8351129c9c, type: 3}
+    frameSize: {x: 1100, y: 1216}
+    shots:
+    - frame: 8
+      muzzle: {x: 1040, y: 390}
+      angle: 0
+    track: []
+    shotClips:
+    - {fileID: 8300000, guid: 60faea714e1ca36408b8009d3f23915d, type: 3}
+  - sheet: {fileID: 2800000, guid: d585c416e51647259a1e5a61530cc8d3, type: 3}
+    frameSize: {x: 900, y: 1216}
+    shots:
+    - frame: 6
+      muzzle: {x: 789, y: 401}
+      angle: 0
+    - frame: 9
+      muzzle: {x: 791, y: 402}
+      angle: 0
+    - frame: 12
+      muzzle: {x: 786, y: 403}
+      angle: 0
+    - frame: 15
+      muzzle: {x: 813, y: 393}
+      angle: 0
+    - frame: 18
+      muzzle: {x: 789, y: 402}
+      angle: 0
+    track: []
+    shotClips:
+    - {fileID: 8300000, guid: fcfe0daf2e1845998c67325692b0d302, type: 3}
   particlesPrefab: {fileID: 183044306472308884, guid: 15f4bd84006240c4cb0cf2b7e8b34b98, type: 3}
   gunshotClips:
   - {fileID: 8300000, guid: 9062d8640bcabd04cbcb49350e9b6c08, type: 3}
@@ -49065,6 +49116,31 @@ MonoBehaviour:
   fleshImpactSize: 430
   blockImpactSize: 260
   impactDuration: 0.18
+  weaponImpacts:
+  - weapon: {fileID: 11400000, guid: 87f309502be049c19b0939554950124c, type: 2}
+    hitClip: {fileID: 8300000, guid: 30ff42c07bbf5a146b173e7ef8411cd7, type: 3}
+    hitMetalClip: {fileID: 8300000, guid: 4b6f7a82a1056464eb34b02d1cfc90a5, type: 3}
+    impactCount: 5
+    impactScale: 0.55
+    spread: 0.26
+    impactKind:
+  - weapon: {fileID: 11400000, guid: ec4e99c9007ceb64fbe64bb30f76d3ad, type: 2}
+    hitClip: {fileID: 8300000, guid: 59a4c3443209aff48bbf9a9a25d2ebd5, type: 3}
+    hitMetalClip: {fileID: 8300000, guid: 9f275ecbe140584499f5960df79ba348, type: 3}
+    impactCount: 1
+    impactScale: 1.45
+    spread: 0.06
+    impactKind:
+  - weapon: {fileID: 11400000, guid: 6e00f7757a4e6c34ab1d67de13f54e59, type: 2}
+    hitClip: {fileID: 8300000, guid: 2d3649bc02aa4359a88911cdac9635fd, type: 3}
+    hitMetalClip: {fileID: 0}
+    impactCount: 1
+    impactScale: 1
+    spread: 0.05
+    impactKind: RailgunPierce
+    sequence: 1
+    beamKind: Railgun
+  shotWindow: 0.6
 --- !u!1 &1501450038
 GameObject:
   m_ObjectHideFlags: 0

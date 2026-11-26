@@ -76,6 +76,33 @@ public partial class BattleImpactFx : MonoBehaviour
     [SerializeField] private float fleshImpactSize = 430f;
     [SerializeField] private float blockImpactSize = 260f;
     [SerializeField] private float impactDuration = 0.18f;
+    [Header("무기별 탄착 (사격 직후의 피해에만 적용)")]
+    [SerializeField] private List<WeaponImpact> weaponImpacts = new();
+    [Tooltip("사격 뒤 이 시간(실제 시간, 초) 안에 들어온 피해를 그 총에 맞은 것으로 본다")]
+    [SerializeField] private float shotWindow = 0.6f;
+
+    [System.Serializable]
+    public class WeaponImpact
+    {
+        public WeaponData weapon;
+        [Tooltip("탄착음. 비우면 공용 탄착음")]
+        public AudioClip hitClip;
+        [Tooltip("기계 · 중장갑에 맞았을 때. 비우면 hitClip")]
+        public AudioClip hitMetalClip;
+        [Tooltip("탄착 그림 개수. 산탄은 여러 개를 흩뿌린다")]
+        [Min(1)] public int impactCount = 1;
+        [Tooltip("탄착 그림 크기 배율")]
+        public float impactScale = 1f;
+        [Tooltip("흩어지는 범위 (적 그림 크기 대비)")]
+        public float spread = 0.12f;
+        [Tooltip("Resources/BattleFx/HitImpact/<이름>. 비우면 적 속성에 따른 기본 그림")]
+        public string impactKind;
+        [Tooltip("impactKind의 낱장을 무작위 한 장이 아니라 이름 순서대로 이어 재생한다 (관통 폭발)")]
+        public bool sequence;
+        [Tooltip("Resources/BattleFx/Beam/<이름>. 채우면 사격 순간 총구에서 화면 끝까지 빔을 긋는다")]
+        public string beamKind;
+    }
+
     private readonly Dictionary<string, Sprite[]> _impactSprites = new();
     // 탄착 그림이 있으면 예전 범용 피격 파티클 대신 이쪽이 그린다 (EnemyView가 확인)
     public static bool DrawsImpacts { get; private set; }
@@ -114,6 +141,7 @@ public partial class BattleImpactFx : MonoBehaviour
     {
         _battle = BattleManager.Instance;
         CollectShakeTargets();
+        MuzzleFlashOverlay.OnShot += HandlePlayerShot;
         if (_battle == null) return;
         _battle.OnBattleStarted += Rewire;
         _battle.OnEnemiesChanged += Rewire;
@@ -125,6 +153,7 @@ public partial class BattleImpactFx : MonoBehaviour
 
     private void OnDestroy()
     {
+        MuzzleFlashOverlay.OnShot -= HandlePlayerShot;
         if (_battle != null)
         {
             _battle.OnBattleStarted -= Rewire;
@@ -185,7 +214,17 @@ public partial class BattleImpactFx : MonoBehaviour
         bool lastKill = killed && AllEnemiesDead();
         bool big = amount >= bigDamage;
 
-        if (view != null) SpawnImpact(view, ImpactKind(enemy));
+        var shot = ShotImpact();
+        if (view != null)
+        {
+            string kind = shot != null && !string.IsNullOrEmpty(shot.impactKind) && ImpactSprites(shot.impactKind).Length > 0 ? shot.impactKind : ImpactKind(enemy);
+            int count = shot != null ? Mathf.Max(1, shot.impactCount) : 1;
+            if (shot != null && shot.sequence && kind == shot.impactKind && impactAdditiveMaterial != null)
+                SpawnPierce(view, ImpactSprites(kind), shot.impactScale);
+            else
+                for (int i = 0; i < count; i++)
+                    SpawnImpact(view, kind, shot != null ? shot.impactScale : 1f, shot != null ? shot.spread : 0.12f, i * 0.018f);
+        }
         if (view != null)
             SpawnNumber(PointAbove(view.SpriteRect), amount.ToString(), big ? bigNumberSize : numberSize, big ? bigNumberColor : numberColor);
 
@@ -197,7 +236,32 @@ public partial class BattleImpactFx : MonoBehaviour
             else HitStop(amount, killed);
         }
         if (amount >= shakeThreshold || killed) Shake(amount, killed);
-        Play(killed ? (killClip != null ? killClip : heavyHitClip) : big && heavyHitClip != null ? heavyHitClip : HitClipFor(enemy));
+        var shotClip = ShotClipFor(shot, enemy);
+        if (shotClip != null)
+        {
+            // 총마다 다른 탄착음. 처치음은 그 위에 겹친다
+            Play(shotClip);
+            if (killed) Play(killClip);
+        }
+        else Play(killed ? (killClip != null ? killClip : heavyHitClip) : big && heavyHitClip != null ? heavyHitClip : HitClipFor(enemy));
+    }
+
+    // 방금 쏜 총의 탄착 설정. 사격 직후가 아니거나 등록이 없으면 null (근접 · 상태이상 피해는 공용 연출)
+    private WeaponImpact ShotImpact()
+    {
+        if (weaponImpacts == null || weaponImpacts.Count == 0) return null;
+        if (Time.unscaledTime - MuzzleFlashOverlay.LastShotTime > shotWindow) return null;
+        var weapon = _battle != null && _battle.State != null ? _battle.State.CurrentWeapon : null;
+        if (weapon == null) return null;
+        foreach (var w in weaponImpacts) if (w != null && w.weapon == weapon) return w;
+        return null;
+    }
+
+    private static AudioClip ShotClipFor(WeaponImpact shot, EnemyInstance enemy)
+    {
+        if (shot == null) return null;
+        bool metal = EnemyTraits.HasAny(enemy, EnemyTrait.Machine | EnemyTrait.HeavyArmor);
+        return metal && shot.hitMetalClip != null ? shot.hitMetalClip : shot.hitClip;
     }
 
     // 기계 · 중장갑은 금속성 탄착음, 나머지는 둔탁한 탄착음
@@ -241,7 +305,7 @@ public partial class BattleImpactFx : MonoBehaviour
     }
 
     // 맞은 지점에 낱장 하나를 놓고, 조금 돌리거나 뒤집어 커지면서 사라지게 한다. 히트스톱 중에도 움직인다
-    private void SpawnImpact(EnemyView view, string kind)
+    private void SpawnImpact(EnemyView view, string kind, float scale = 1f, float spread = 0.12f, float delay = 0f)
     {
         var sprites = ImpactSprites(kind);
         if (sprites.Length == 0) return;
@@ -250,7 +314,7 @@ public partial class BattleImpactFx : MonoBehaviour
         view.SpriteRect.GetWorldCorners(corners);
         Vector2 min = _root.InverseTransformPoint(corners[0]), max = _root.InverseTransformPoint(corners[2]);
         Vector2 size = max - min;
-        Vector2 at = (min + max) * 0.5f + new Vector2(Random.Range(-0.12f, 0.12f) * size.x, (0.06f + Random.Range(-0.12f, 0.12f)) * size.y);
+        Vector2 at = (min + max) * 0.5f + new Vector2(Random.Range(-spread, spread) * size.x, (0.06f + Random.Range(-spread, spread)) * size.y);
 
         var go = new GameObject("HitImpact", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         go.layer = gameObject.layer;
@@ -258,7 +322,7 @@ public partial class BattleImpactFx : MonoBehaviour
         rt.SetParent(_root, false);
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         float side = kind == "Flesh" ? fleshImpactSize : kind == "Heavy" ? heavyImpactSize : kind == "Block" ? blockImpactSize : impactSize;
-        rt.sizeDelta = Vector2.one * side;
+        rt.sizeDelta = Vector2.one * side * scale;
         rt.anchoredPosition = at;
         rt.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-14f, 14f)); // 총알이 왼쪽에서 오므로 크게 돌리지 않는다
         float flipY = Random.value < 0.5f ? -1f : 1f;
@@ -269,7 +333,9 @@ public partial class BattleImpactFx : MonoBehaviour
         image.raycastTarget = false;
         if (kind != "Flesh" && impactAdditiveMaterial != null) image.material = impactAdditiveMaterial;
 
+        if (delay > 0f) image.color = new Color(1f, 1f, 1f, 0f);
         DOTween.Sequence().SetUpdate(true).SetLink(go)
+            .AppendInterval(delay).AppendCallback(() => image.color = Color.white)
             .Append(rt.DOScale(new Vector3(1.12f, 1.12f * flipY, 1f), impactDuration).SetEase(Ease.OutCubic))
             .Join(image.DOFade(0f, impactDuration * 0.6f).SetDelay(impactDuration * 0.4f))
             .OnComplete(() => Destroy(go));

@@ -49,8 +49,34 @@ public class EnemyInstance : ICombatant
     public Sprite EnemySprite { get; private set; }
     public Sprite[] IdleFrames => Data != null ? Data.idleFrames : null;
     public float IdleFrameRate => (Data != null && Data.idleFrameRate > 0.01f) ? Data.idleFrameRate : 12f;
-    public Sprite[] AttackFrames => Data != null ? Data.attackFrames : null;
-    public float AttackFrameRate => (Data != null && Data.attackFrameRate > 0.01f) ? Data.attackFrameRate : 16f;
+    // 지금 행동에 따로 지정된 모션 (EnemyData.actionMotions). 없으면 null
+    public EnemyData.ActionMotion CurrentMotion => Data != null ? Data.MotionFor(GetCurrentAction()) : null;
+    // 아래 셋은 지금 행동 기준 — 행동별 모션이 있으면 그 시트, 없으면 기본 공격 시트
+    public Sprite[] AttackFrames => CurrentMotion?.frames ?? (Data != null ? Data.attackFrames : null);
+    public float AttackFrameRate
+    {
+        get
+        {
+            var m = CurrentMotion;
+            if (m != null) return m.frameRate > 0.01f ? m.frameRate : 24f;
+            return (Data != null && Data.attackFrameRate > 0.01f) ? Data.attackFrameRate : 16f;
+        }
+    }
+    public float AttackScale
+    {
+        get
+        {
+            var m = CurrentMotion;
+            if (m != null && m.scale > 0.01f) return m.scale;
+            return Data != null ? Data.AttackScaleMultiplier : 1f;
+        }
+    }
+    public float AttackHitDelay(float fallback)
+    {
+        var m = CurrentMotion;
+        if (m != null && m.hitDelay >= 0f) return m.hitDelay;
+        return Data != null && Data.attackHitDelay >= 0f ? Data.attackHitDelay : fallback;
+    }
     public float SpriteScale => (Data != null && Data.spriteScale > 0.01f) ? Data.spriteScale : 1.0f;
     public float IntentOffsetY => Data != null ? Data.intentOffsetY : 0f;
     // 이번 행동에 공격 모션(시트 · 돌진)을 재생하는가
@@ -59,6 +85,7 @@ public class EnemyInstance : ICombatant
     {
         get
         {
+            if (CurrentMotion != null) return true; // 행동별 모션이 있으면 강화 · 방어 행동이어도 재생한다
             var intent = GetCurrentAction()?.intentType;
             if (intent == IntentType.Buff) return false;
             return Data == null || !Data.attackMotionOnAttackOnly || intent == IntentType.Attack;

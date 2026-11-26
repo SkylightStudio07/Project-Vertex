@@ -15,6 +15,9 @@ MonoBehaviour:
   weaponName: "\uB9AC\uBCFC\uBC84"
   shootingCard: {fileID: 11400000, guid: fc55d87f7e44f8448a8634c0496409d7, type: 2}
   maxAmmo: 3
+  reloadCard: {fileID: 11400000, guid: 442eb47b6a944c6e9f13d40758937943, type: 2}
+  reloadAmount: 0
+  shotLimit: 0
   usesAmmoBoundary: 1
   upgradeType: 1
   upgradeValues: 0100000002000000

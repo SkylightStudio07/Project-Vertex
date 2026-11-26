@@ -48,6 +48,13 @@ public class MuzzleFlashOverlay : MonoBehaviour
         public Shot[] shots;
         [Tooltip("사격 뒤 프레임의 총구 위치. 반동으로 총이 움직여도 섬광이 총구를 따라가게 한다")]
         public Shot[] track;
+        [Tooltip("섬광 · 빔이 시트에 이미 그려져 있다 (레일건). 섬광 그림과 연기는 덧그리지 않고 총성과 피해 타이밍만 낸다")]
+        public bool flashDrawnInSheet;
+        [Tooltip("이 시트 전용 총성. 비워 두면 공용 총성을 쓴다")]
+        public AudioClip[] shotClips;
+        [Tooltip("사격 전에 한 번 울리는 소리 (레일건 충전음). startClipFrame 프레임이 보일 때 재생한다")]
+        public AudioClip startClip;
+        public int startClipFrame;
     }
 
     [System.Serializable]
@@ -72,6 +79,10 @@ public class MuzzleFlashOverlay : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float gunshotVolume = 0.75f;
     private AudioSource _audio;
     private System.Action _nextShot;
+    // 마지막 사격 시각 (Time.unscaledTime). 탄착 연출이 방금 총에 맞은 피해인지 가릴 때 쓴다
+    public static float LastShotTime { get; private set; } = -10f;
+    // 사격 순간의 총구 위치 (월드 좌표). 빔처럼 총구에서 뻗는 연출이 받는다
+    public static event System.Action<Vector3> OnShot;
 
     private PoseSequencePlayer _player;
     private RectTransform _rect;
@@ -113,8 +124,9 @@ public class MuzzleFlashOverlay : MonoBehaviour
         {
             if (entry == null || entry.sheet != current.texture || entry.shots == null) continue;
             int n = SheetFrameNumber(current);
+            if (entry.startClip != null && n == entry.startClipFrame) PlayClip(entry.startClip);
             foreach (var shot in entry.shots)
-                if (shot != null && shot.frame == n) PlayFlash(shot.muzzle, entry.frameSize, shot.angle);
+                if (shot != null && shot.frame == n) PlayFlash(shot.muzzle, entry.frameSize, shot.angle, entry.flashDrawnInSheet, entry.shotClips);
             if (_playing != null && entry.track != null)
                 foreach (var point in entry.track)
                     if (point != null && point.frame == n) MoveToMuzzle(point.muzzle, entry.frameSize, point.angle);
@@ -151,24 +163,34 @@ public class MuzzleFlashOverlay : MonoBehaviour
     // 다음 사격 때 한 번만 호출한다 (피해 타이밍용)
     public void NotifyNextShot(System.Action callback) => _nextShot = callback;
 
-    private void PlayGunshot()
+    private void PlayGunshot(AudioClip[] overrideClips = null)
     {
-        if (gunshotClips == null || gunshotClips.Length == 0) return;
+        var clips = overrideClips != null && overrideClips.Length > 0 ? overrideClips : gunshotClips;
+        if (clips == null || clips.Length == 0) return;
+        PlayClip(clips[Random.Range(0, clips.Length)]);
+    }
+
+    private void PlayClip(AudioClip clip)
+    {
+        if (clip == null) return;
         if (_audio == null)
         {
             _audio = gameObject.AddComponent<AudioSource>();
             _audio.playOnAwake = false;
         }
         _audio.pitch = Random.Range(0.96f, 1.04f);
-        _audio.PlayOneShot(gunshotClips[Random.Range(0, gunshotClips.Length)], gunshotVolume);
+        _audio.PlayOneShot(clip, gunshotVolume);
     }
 
-    private void PlayFlash(Vector2 muzzle, Vector2 frameSize, float angle)
+    private void PlayFlash(Vector2 muzzle, Vector2 frameSize, float angle, bool soundOnly = false, AudioClip[] shotClips = null)
     {
-        PlayGunshot();
+        LastShotTime = Time.unscaledTime;
+        OnShot?.Invoke(_rect.TransformPoint(MuzzleLocal(muzzle, frameSize)));
+        PlayGunshot(shotClips);
         var shot = _nextShot;
         _nextShot = null;
         shot?.Invoke();
+        if (soundOnly) return;
         PlayParticles(muzzle, frameSize, angle);
         if (burstSprites == null || burstSprites.Length == 0) return;
         EnsureFlashImage();

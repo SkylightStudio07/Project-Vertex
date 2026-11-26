@@ -31,6 +31,7 @@ MonoBehaviour:
   hpBarAnchor: {x: 0.5, y: 0}
   slotOffset: {x: 0, y: 0}
   hpBarOffset: {x: 0, y: 0}
+  statusRowOffset: {x: 0, y: 0}
   noLunge: 1
   idleFrames:
   - {fileID: 4970777288022870304, guid: 91bd86e6df3541e4284bda84cc635b65, type: 3}
@@ -58,6 +59,7 @@ MonoBehaviour:
   - {fileID: 1240369610675495928, guid: 91bd86e6df3541e4284bda84cc635b65, type: 3}
   - {fileID: 397226015704579659, guid: 91bd86e6df3541e4284bda84cc635b65, type: 3}
   idleFrameRate: 8
+  idleTwitch: 0
   attackFrames:
   - {fileID: -535874252508311365, guid: e6493945bd1028b4baf6b9f4b7107a23, type: 3}
   - {fileID: -2769685052985364012, guid: e6493945bd1028b4baf6b9f4b7107a23, type: 3}
@@ -83,15 +85,110 @@ MonoBehaviour:
   - {fileID: -7778039527397253460, guid: e6493945bd1028b4baf6b9f4b7107a23, type: 3}
   - {fileID: 5722227846349688087, guid: e6493945bd1028b4baf6b9f4b7107a23, type: 3}
   - {fileID: 9121644519259384939, guid: e6493945bd1028b4baf6b9f4b7107a23, type: 3}
+  attackMotionOnAttackOnly: 0
   attackFrameRate: 16
+  actionMotions:
+  - action: {fileID: 11400000, guid: d9a4d43f74ec664458ddf005a97db7a1, type: 2}
+    frames:
+    - {fileID: 111015414835003392, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 3778100680725114887, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -5565428388307569126, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 6497038994974875382, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 5887531990011050713, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 8908622164269726045, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -4801585210671542248, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -3990004886661640119, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -5227719904425630447, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -6964518039775745584, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -5468335841316328050, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -7358429621263201379, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 434805425661404760, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -5511130065493201200, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -2326234243711410536, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -3053736057981695006, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 5417112297439002854, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 8664166278752036544, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 2222581126348108801, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -5376131641696789277, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -1185087895806799568, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -3340059682730627863, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 5431656624568046512, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -7676269852083313893, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 3538722422570806567, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -2388879158771908036, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -7791346868542314058, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -6826761181319658502, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 806870267044412808, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -7811047975126841258, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 6062014801844872552, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: -7451551018273366071, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 7758467074835021064, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 2710237814201384725, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    - {fileID: 3483054043511465421, guid: 15092062f1d088141ad916cfd815b016, type: 3}
+    frameRate: 22
+    scale: 1.2431
+    hitDelay: 0.5
+    fireFrames: 09000000
+    overrideMuzzle: 1
+    muzzleAnchor: {x: 0.29, y: 0.56}
+    sheetDrawsMuzzleFlash: 1
+    holds:
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
   defeatedTalk: {fileID: 11400000, guid: 9bca62b5b681be641ac2f75341adac98, type: 2}
   attackKeyframes: []
   attackHitDelay: 0.3
   attackFx: 1
   muzzleAnchor: {x: 0.23, y: 0.72}
-  muzzleFireFrames:
-  - 8
+  muzzleFireFrames: 08000000
   sheetDrawsMuzzleFlash: 1
+  meleeArc: 0
+  meleeArcSize: {x: 300, y: 420}
+  meleeArcAngle: 0
+  meleeArcColor: {r: 1, g: 0.96, b: 0.9, a: 0.9}
+  meleeSwingSheet: 
+  meleeSwingRect:
+    serializedVersion: 2
+    x: -0.33333334
+    y: 0
+    width: 1.3333334
+    height: 1
+  meleeSwingSyncFrames: 5
+  playerHitSheet: 
+  playerHitColor: {r: 1, g: 0.85, b: 0.65, a: 1}
   attackMotion:
   - offset: {x: -70, y: 0}
     rotation: 0
@@ -113,6 +210,8 @@ MonoBehaviour:
     ease: 7
   groundFxShots: []
   groundFxScale: 1
+  targetBlastFrames: []
+  targetBlastSize: 640
   idleSheetPadding: 0.25
   attackSheetPadding: 0.25
   startingStatuses:

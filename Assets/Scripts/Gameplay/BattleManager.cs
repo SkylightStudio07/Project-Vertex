@@ -31,6 +31,8 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private int _defaultDrawCount = 5; // 플레이어 턴 시작 시 기본으로 뽑을 카드 수.
     [FormerlySerializedAs("defaultWeapon")]
     [SerializeField] private WeaponData _defaultWeapon; // 전투 시작 시 장착할 기본 무기.
+    [Tooltip("무기에 재장전 카드가 따로 없을 때 쓰는 기본 재장전 카드 (무기를 바꿨다 돌아올 때도 이 카드로)")]
+    [SerializeField] private CardData _baseReloadCard;
 
     // 런타임 전투 상태 — 모든 읽기/쓰기는 여기를 통함
     private BattleState _state;
@@ -64,7 +66,7 @@ public class BattleManager : MonoBehaviour
     private readonly Queue<PendingCard> _cardQueue = new();
     private bool _cardQueueRunning;
     [Tooltip("공격 모션의 맞는 순간을 기다리는 최대 시간. 모션이 끊겨도 카드가 멈추지 않게 하는 안전장치 (게임 시간, 모션과 같은 시계)")]
-    [SerializeField] private float _attackImpactTimeout = 0.8f;
+    [SerializeField] private float _attackImpactTimeout = 2.5f;
 
     public IReadOnlyList<CardData>      Hand    => _state != null ? _state.Hand : Array.Empty<CardData>();
     public IReadOnlyList<EnemyInstance> Enemies => _state != null ? _state.Enemies : Array.Empty<EnemyInstance>();
@@ -157,6 +159,7 @@ public class BattleManager : MonoBehaviour
 
         SetupEnemies(enemyDataList);
         _state.WeaponUpgradeLevel = PlayerRecord.GetWeaponUpgrade; // 무기고 강화는 장착(재장전) 전에 연결해야 시작 탄약에 반영된다
+        _state.BaseReloadCard = _baseReloadCard;
         _state.ChangePlayerWeapon(_defaultWeapon);
         SetupBattleDeck(masterDeck);
         SetupCompanionSkills();
@@ -216,6 +219,8 @@ public class BattleManager : MonoBehaviour
         foreach (var card in masterDeck)
         {
             if (card == null) continue;
+            // 기본 재장전 카드를 씬에 지정하지 않았으면 런 덱의 재장전 카드를 기준으로 삼는다
+            if (_state.BaseReloadCard == null && card.IsWeaponReloadCard) _state.BaseReloadCard = card;
             _state.DrawPile.Add(_state.CreateCard(card));
         }
         Shuffle(_state.DrawPile);
@@ -434,7 +439,13 @@ public class BattleManager : MonoBehaviour
 
             bool keyframed = enemy.Data != null && enemy.Data.HasAttackKeyframes;
             bool animated = enemy.PlaysAttackMotionNow && (keyframed || enemy.AttackFrames != null && enemy.AttackFrames.Length > 0);
-            float hitDelay = enemy.Data != null && enemy.Data.attackHitDelay >= 0f ? enemy.Data.attackHitDelay : _animatedAttackHitDelay;
+            float hitDelay = enemy.AttackHitDelay(_animatedAttackHitDelay);
+            // 행동을 실행하면 다음 인텐트로 넘어가므로 모션 길이는 지금 재 둔다 (행동별 모션은 길이가 다르다)
+            bool ownMotion = enemy.CurrentMotion != null;
+            float motionLength = !animated ? 0f
+                               : ownMotion ? enemy.CurrentMotion.Duration
+                               : keyframed ? enemy.Data.AttackKeyframeDuration
+                               : enemy.AttackFrames.Length / Mathf.Max(1f, enemy.AttackFrameRate);
             OnEnemyActionStarting?.Invoke(enemy, action, _lungeOutWaitDuration + (animated ? Mathf.Max(0f, hitDelay) : 0f));
             enemy.NotifyActionStarted();
             float motionStart = Time.time;
@@ -457,9 +468,7 @@ public class BattleManager : MonoBehaviour
             // 공격 모션(시트) 재생이 끝날 때까지 다음 적은 기다린다
             if (animated && _waitForAttackMotion)
             {
-                float motion = keyframed ? enemy.Data.AttackKeyframeDuration
-                                         : enemy.AttackFrames.Length / Mathf.Max(1f, enemy.AttackFrameRate);
-                float remain = motion - (Time.time - motionStart);
+                float remain = motionLength - (Time.time - motionStart);
                 if (remain > 0f) yield return new WaitForSeconds(remain);
             }
 
@@ -587,8 +596,10 @@ public class BattleManager : MonoBehaviour
                 if (!_isInBattle) continue;
             }
 
+            var firedWeapon = pending.Card.IsWeaponShootingCard ? _state.CurrentWeapon : null;
             yield return ExecuteEffectsSequence(pending.Card.ActiveEffects, pending.Context);
             AmmoStatusEvents.NotifyCardResolved(_state, pending.Context);
+            if (firedWeapon != null && firedWeapon.ShotLimit > 0) SpendWeaponCharge(firedWeapon);
         }
         _cardQueueRunning = false;
     }
@@ -1073,6 +1084,24 @@ public class BattleManager : MonoBehaviour
     {
         if (_handChangeBatchDepth > 0) { _hasPendingHandChange = true; return; }
         OnHandChanged?.Invoke();
+    }
+
+    // 충전식 무기(WeaponData.ShotLimit)의 남은 사격 횟수. 제한이 없는 무기는 -1
+    public int WeaponShotsLeft => WeaponCharges.Left(_state?.CurrentWeapon);
+    public event Action<WeaponData> OnWeaponDepleted; // 사용 횟수를 다 써서 기본 무기로 돌아감
+
+    // 사격 한 번을 센다. 다 쓰면 그 무기로 바꾸는 카드를 런 덱 · 전투 더미에서 빼고 기본 무기로 돌아간다.
+    private void SpendWeaponCharge(WeaponData weapon)
+    {
+        WeaponCharges.Add(weapon);
+        if (!WeaponCharges.IsSpent(weapon)) return;
+        if (DeckManager.Instance != null)
+            DeckManager.Instance.RemoveCardsWhere(c => BattleState.ChangesWeaponTo(c, weapon));
+        _state.RemoveWeaponChangeCards(weapon);
+        Debug.Log($"[BattleManager] 무기 사용 횟수 소진: {weapon.WeaponName} → 기본 무기로 복귀");
+        OnWeaponDepleted?.Invoke(weapon);
+        if (_state.CurrentWeapon == weapon && _isInBattle) ChangePlayerWeapon(_defaultWeapon);
+        else NotifyHandChanged();
     }
 
     public bool ChangePlayerWeapon(WeaponData weapon)
