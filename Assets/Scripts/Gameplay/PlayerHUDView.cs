@@ -79,6 +79,10 @@ public class PlayerHUDView : MonoBehaviour
             : null;
         if (hpCanvas != null && hpCanvas.overrideSorting && hpCanvas.sortingOrder < 1)
             hpCanvas.sortingOrder = 1;
+
+        // 뽑을 · 버린 · 소멸 더미 표시를 HP 판 바로 위에 붙인다 (씬 배치 없이 스스로 만든다)
+        if (hpText != null && hpText.transform.parent is RectTransform hpPanel)
+            PileHudView.Ensure(hpPanel, hpText.font);
     }
 
     private void Update()

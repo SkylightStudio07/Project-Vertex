@@ -1,0 +1,869 @@
+{
+  "reference_resolution_px": [
+    1920,
+    1080
+  ],
+  "origin": "top_left",
+  "rect_format": [
+    "x",
+    "y",
+    "w",
+    "h"
+  ],
+  "coordinate_units": "screen pixels except fields marked _png_px",
+  "png_pixels_per_screen_pixel": 2,
+  "button_size_exception": {
+    "png_size_px": [
+      164,
+      164
+    ],
+    "screen_size_px": [
+      84,
+      84
+    ]
+  },
+  "alpha_blend": "straight",
+  "placement": {
+    "hp_frame_rect": [
+      105,
+      950,
+      380,
+      45
+    ],
+    "pile_canvas_anchor": "hp_frame_top_left",
+    "top_card_rect_origin": "pile_canvas_top_left",
+    "count_tag_offset_origin": "pile_canvas_top_left",
+    "pile_spacing": {
+      "canvas_edge_to_edge_px": 4,
+      "origin_to_origin_px": 124
+    },
+    "piles": {
+      "draw": {
+        "canvas_offset": [
+          5,
+          -128
+        ],
+        "canvas_rect": [
+          110,
+          822,
+          120,
+          130
+        ],
+        "top_card_rect": [
+          21.5,
+          6.5,
+          88.5,
+          101.5
+        ],
+        "count_tag_offset": [
+          76,
+          87
+        ],
+        "count_tag_rect": [
+          76,
+          87,
+          34,
+          26
+        ],
+        "preview_count": 7,
+        "preview_visible_bottom_y": 938,
+        "preview_hp_gap_px": 12,
+        "states": {
+          "empty": "DrawPile_Empty.png",
+          "thin": "DrawPile_Thin.png",
+          "mid": "DrawPile_Mid.png",
+          "thick": "DrawPile_Thick.png"
+        }
+      },
+      "discard": {
+        "canvas_offset": [
+          129,
+          -128
+        ],
+        "canvas_rect": [
+          234,
+          822,
+          120,
+          130
+        ],
+        "top_card_rect": [
+          32,
+          12.5,
+          74,
+          98.5
+        ],
+        "count_tag_offset": [
+          66,
+          89
+        ],
+        "count_tag_rect": [
+          66,
+          89,
+          34,
+          26
+        ],
+        "preview_count": 3,
+        "preview_visible_bottom_y": 937,
+        "preview_hp_gap_px": 13,
+        "states": {
+          "empty": "DiscardPile_Empty.png",
+          "one": "DiscardPile_One.png",
+          "mid": "DiscardPile_Mid.png",
+          "thick": "DiscardPile_Thick.png"
+        }
+      },
+      "exhaust": {
+        "canvas_offset": [
+          253,
+          -132
+        ],
+        "canvas_rect": [
+          358,
+          818,
+          120,
+          130
+        ],
+        "top_card_rect": [
+          30,
+          40,
+          67,
+          76
+        ],
+        "count_tag_offset": [
+          69,
+          94
+        ],
+        "count_tag_rect": [
+          69,
+          94,
+          34,
+          26
+        ],
+        "preview_count": 1,
+        "preview_visible_bottom_y": 938,
+        "preview_hp_gap_px": 12,
+        "states": {
+          "nonempty": "ExhaustPile.png"
+        }
+      }
+    },
+    "buttons": {
+      "map": [
+        1702,
+        22,
+        84,
+        84
+      ],
+      "deck": [
+        1806,
+        22,
+        84,
+        84
+      ]
+    }
+  },
+  "count_ranges": {
+    "draw": {
+      "empty": [
+        0,
+        0
+      ],
+      "thin": [
+        1,
+        3
+      ],
+      "mid": [
+        4,
+        8
+      ],
+      "thick": [
+        9,
+        null
+      ]
+    },
+    "discard": {
+      "empty": [
+        0,
+        0
+      ],
+      "one": [
+        1,
+        2
+      ],
+      "mid": [
+        3,
+        6
+      ],
+      "thick": [
+        7,
+        null
+      ]
+    },
+    "exhaust": {
+      "nonempty": [
+        1,
+        null
+      ]
+    }
+  },
+  "text_slots": {
+    "pile_count": {
+      "rect": [
+        10,
+        1,
+        24,
+        24
+      ],
+      "rect_origin": "count_tag_top_left",
+      "alignment": "center",
+      "vertical_alignment": "middle",
+      "font_family": "Segoe UI",
+      "font_size_px": 20,
+      "font_weight": 700,
+      "color_hex": "#FFFFFF",
+      "letter_spacing_px": 0
+    }
+  },
+  "zero_count": {
+    "tag_opacity": 1,
+    "text_opacity": 1
+  },
+  "assets": [
+    {
+      "file": "DrawPile_Thin.png",
+      "png_size_px": [
+        240,
+        260
+      ],
+      "screen_size_px": [
+        120,
+        130
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        37,
+        13,
+        183,
+        208
+      ],
+      "screen_rect": [
+        110,
+        822,
+        120,
+        130
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "DrawPile_Mid.png",
+      "png_size_px": [
+        240,
+        260
+      ],
+      "screen_size_px": [
+        120,
+        130
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        27,
+        13,
+        193,
+        219
+      ],
+      "screen_rect": [
+        110,
+        822,
+        120,
+        130
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "DrawPile_Thick.png",
+      "png_size_px": [
+        240,
+        260
+      ],
+      "screen_size_px": [
+        120,
+        130
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        20,
+        13,
+        200,
+        227
+      ],
+      "screen_rect": [
+        110,
+        822,
+        120,
+        130
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "DiscardPile_One.png",
+      "png_size_px": [
+        240,
+        260
+      ],
+      "screen_size_px": [
+        120,
+        130
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        64,
+        25,
+        148,
+        197
+      ],
+      "screen_rect": [
+        234,
+        822,
+        120,
+        130
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "DiscardPile_Mid.png",
+      "png_size_px": [
+        240,
+        260
+      ],
+      "screen_size_px": [
+        120,
+        130
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        55,
+        25,
+        157,
+        200
+      ],
+      "screen_rect": [
+        234,
+        822,
+        120,
+        130
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "DiscardPile_Thick.png",
+      "png_size_px": [
+        240,
+        260
+      ],
+      "screen_size_px": [
+        120,
+        130
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        25,
+        25,
+        187,
+        214
+      ],
+      "screen_rect": [
+        234,
+        822,
+        120,
+        130
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "DrawPile_Empty.png",
+      "png_size_px": [
+        240,
+        260
+      ],
+      "screen_size_px": [
+        120,
+        130
+      ],
+      "alpha": "soft",
+      "alpha_range": [
+        0,
+        148
+      ],
+      "png_visible_bounds_px": [
+        43,
+        13,
+        177,
+        203
+      ],
+      "screen_rect": [
+        110,
+        822,
+        120,
+        130
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "DiscardPile_Empty.png",
+      "png_size_px": [
+        240,
+        260
+      ],
+      "screen_size_px": [
+        120,
+        130
+      ],
+      "alpha": "soft",
+      "alpha_range": [
+        0,
+        132
+      ],
+      "png_visible_bounds_px": [
+        64,
+        25,
+        148,
+        197
+      ],
+      "screen_rect": [
+        234,
+        822,
+        120,
+        130
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "ExhaustPile.png",
+      "png_size_px": [
+        240,
+        260
+      ],
+      "screen_size_px": [
+        120,
+        130
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        54,
+        80,
+        140,
+        158
+      ],
+      "screen_rect": [
+        358,
+        818,
+        120,
+        130
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "Pile_CountTag.png",
+      "png_size_px": [
+        68,
+        52
+      ],
+      "screen_size_px": [
+        34,
+        26
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        0,
+        0,
+        68,
+        52
+      ],
+      "screen_rect": [
+        186,
+        909,
+        34,
+        26
+      ],
+      "screen_rect_usage": "draw example; use the corresponding pile's count_tag_offset for each instance",
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "Pile_HoverMark.png",
+      "png_size_px": [
+        68,
+        52
+      ],
+      "screen_size_px": [
+        34,
+        26
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        52,
+        35,
+        14,
+        15
+      ],
+      "screen_rect": [
+        186,
+        909,
+        34,
+        26
+      ],
+      "screen_rect_usage": "draw example; use the corresponding pile's count_tag_offset for each instance",
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "Pile_FlyCard.png",
+      "png_size_px": [
+        88,
+        120
+      ],
+      "screen_size_px": [
+        44,
+        60
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        0,
+        0,
+        88,
+        120
+      ],
+      "screen_rect": null,
+      "screen_rect_usage": "runtime animation; no fixed position",
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "Button_Map_Normal.png",
+      "png_size_px": [
+        164,
+        164
+      ],
+      "screen_size_px": [
+        84,
+        84
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        0,
+        0,
+        164,
+        164
+      ],
+      "screen_rect": [
+        1702,
+        22,
+        84,
+        84
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "Button_Map_Hover.png",
+      "png_size_px": [
+        164,
+        164
+      ],
+      "screen_size_px": [
+        84,
+        84
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        0,
+        0,
+        164,
+        164
+      ],
+      "screen_rect": [
+        1702,
+        22,
+        84,
+        84
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "Button_Map_Pressed.png",
+      "png_size_px": [
+        164,
+        164
+      ],
+      "screen_size_px": [
+        84,
+        84
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        0,
+        0,
+        164,
+        164
+      ],
+      "screen_rect": [
+        1702,
+        22,
+        84,
+        84
+      ],
+      "icon_offset_png_px": [
+        0,
+        2
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "Button_Deck_Normal.png",
+      "png_size_px": [
+        164,
+        164
+      ],
+      "screen_size_px": [
+        84,
+        84
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        0,
+        0,
+        164,
+        164
+      ],
+      "screen_rect": [
+        1806,
+        22,
+        84,
+        84
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "Button_Deck_Hover.png",
+      "png_size_px": [
+        164,
+        164
+      ],
+      "screen_size_px": [
+        84,
+        84
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        0,
+        0,
+        164,
+        164
+      ],
+      "screen_rect": [
+        1806,
+        22,
+        84,
+        84
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    },
+    {
+      "file": "Button_Deck_Pressed.png",
+      "png_size_px": [
+        164,
+        164
+      ],
+      "screen_size_px": [
+        84,
+        84
+      ],
+      "alpha": "binary",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "png_visible_bounds_px": [
+        0,
+        0,
+        164,
+        164
+      ],
+      "screen_rect": [
+        1806,
+        22,
+        84,
+        84
+      ],
+      "icon_offset_png_px": [
+        0,
+        2
+      ],
+      "nine_slice_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_opacity": 0
+    }
+  ]
+}
