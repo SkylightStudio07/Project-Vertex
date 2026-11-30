@@ -26,7 +26,7 @@ public static class AmmoStatusEvents
     public static float DamageMultiplier(CardContext context)
     {
         if (context?.State == null || context.Card == null || context.TriggeringPassive != null || context.Source != context.State.Player) return 1f;
-        float multiplier = 1f;
+        float multiplier = context.Modifiers.DamageMultiplier;
         Visit(context.State, (status, behavior) => multiplier *= behavior.CardDamageMultiplier(status, context));
         return multiplier;
     }

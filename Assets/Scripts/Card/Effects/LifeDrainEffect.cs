@@ -28,9 +28,11 @@ public class LifeDrainEffect : CardEffect
         if (drained > 0 && !context.Source.IsDead) context.Source.Heal(drained);
     }
 
-    public override int GetDisplayValue(string fieldName, int rawValue, BattleState state, CardData card, EnemyInstance target = null)
+    public override int GetDisplayValue(string fieldName, int rawValue, CardContext context)
     {
+        var state = context?.State;
         if (fieldName != nameof(amount) || state?.Player == null) return rawValue;
+        var target = context.Target;
 
         var info = new DamageInfo(rawValue, state.Player, piercing);
         foreach (var passive in state.Player.Passives)

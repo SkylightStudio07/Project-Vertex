@@ -28,19 +28,26 @@ public struct EffectTargetSelector
         _ => mode.ToString(),
     };
 
+    public string GetDisplayText(CardContext context)
+        => new EffectTargetSelector(CardEvaluation.GetTargetMode(mode, context)).ToString();
+
     public List<ICombatant> Resolve(CardContext context)
     {
         var result = new List<ICombatant>();
         if (context?.State == null) return result;
 
         ICombatant source = context.Source;
-        switch (mode)
+        var effectiveMode = CardEvaluation.GetTargetMode(mode, context);
+        switch (effectiveMode)
         {
             case EffectTargetMode.Source:
                 AddAlive(result, source);
                 break;
             case EffectTargetMode.PrimaryTarget:
-                AddAlive(result, context.PrimaryTarget);
+                // 상태로 적 선택 방식이 된 효과도 일반적인 적 선택 규칙을 따른다.
+                if (source != context.State.Player || context.PrimaryTarget is not EnemyInstance enemy ||
+                    CardEvaluation.IsValidEnemyTarget(enemy, context.State))
+                    AddAlive(result, context.PrimaryTarget);
                 break;
             case EffectTargetMode.AllOpponents:
                 AddOpponents(result, context, source);

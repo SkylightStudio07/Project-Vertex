@@ -18,7 +18,6 @@
 
 
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "NewCard", menuName = "Game Asset/Card")]
@@ -122,7 +121,9 @@ public class CardData : ScriptableObject
                 : System.Array.Empty<CardEffect>();
         }
     }
-    public CardUseMode UseMode    => useMode;
+    public CardUseMode UseMode => useMode;
+    // 기존 호출부도 공통 평가 통로를 사용한다. 카드 자체는 상태를 보관하지 않는다.
+    public CardUseMode GetUseMode(BattleState state) => CardEvaluation.GetUseMode(this, state);
     // 저주 등 사용 불가 카드. 손패에는 남지만 플레이가 막힌다(드래그해서 놓아도 사용되지 않음).
     public bool IsUnplayable      => useMode == CardUseMode.Unplayable;
     // target: 적 지정 카드면 그 적 기준으로 조건을 본다 (예: 대상에게 취약·약화·중독이 모두 있을 때만)
@@ -155,7 +156,7 @@ public class CardData : ScriptableObject
     // ---- 강화 전/후 비교용 (강화 표시: CardUpgradeHighlight) ----
     // 현재 isUpgraded와 무관하게 지정한 상태 기준으로 계산한다. isUpgraded를 잠깐 뒤집지 않아도 되게.
     private CardUpgradeState StateOf(bool upgraded) => upgraded ? upgradedState : normalState;
-    private IReadOnlyList<CardEffect> EffectsOf(bool upgraded)
+    internal IReadOnlyList<CardEffect> EffectsOf(bool upgraded)
     {
         var effects = StateOf(upgraded).effects;
         if (effects != null) return effects;
@@ -178,24 +179,9 @@ public class CardData : ScriptableObject
         return list;
     }
 
-    private const string BuffedValueColor = "#6FE38A";   // 보정으로 오른 수치
-    private const string DebuffedValueColor = "#FF6B5E"; // 보정으로 내린 수치
-
-    // 특효 키워드("생체·신비 특효")는 설명문 템플릿에 적혀 있지 않으면 앞에 자동으로 붙인다.
-    // 겨냥 중인 적에게 특효가 걸리면 강조색(청록)으로 칠한다.
+    // 표시 계산은 공통 통로에 위임한다. 기존 덱/보상/편집기 호출도 같은 경로를 사용한다.
     public string GetDescription(bool upgraded, BattleState state = null, EnemyInstance target = null)
-    {
-        string text = ResolveDescription(upgraded, state, target);
-        var traits = EffectiveTraitsOf(upgraded);
-        if (traits == EnemyTrait.None) return text;
-        string keyword = EnemyTraits.Label(traits) + " 특효";
-        if (text.Contains(keyword)) return text;
-        // 속성이 아직 공개되지 않은 적(기록 2편 전)에게는 강조하지 않는다 — 강조로 속성이 드러나므로
-        if (target != null && EnemyTraits.HasAny(target, traits) && MaterialArchive.TraitsRevealed(target.Data)) keyword = $"<color={EffectiveKeywordColor}>{keyword}</color>";
-        return string.IsNullOrEmpty(text) ? keyword + "." : keyword + ". " + text;
-    }
-
-    private const string EffectiveKeywordColor = "#0DB8F2";
+        => CardEvaluation.GetDescription(this, upgraded, state, target);
 
     public EnemyTrait EffectiveTraitsOf(bool upgraded)
     {
@@ -203,51 +189,6 @@ public class CardData : ScriptableObject
         foreach (var effect in EffectsOf(upgraded))
             if (effect is DamageEffect damage) traits |= damage.effectiveAgainst;
         return traits;
-    }
-
-    private string ResolveDescription(bool upgraded, BattleState state, EnemyInstance target)
-    {
-        if (string.IsNullOrEmpty(cardDescription)) return string.Empty;
-        var effects = EffectsOf(upgraded);
-        return Regex.Replace(cardDescription, @"\{(\d+)\.([\w.]+)\}", match =>
-        {
-            if (!int.TryParse(match.Groups[1].Value, out int idx)) return match.Value;
-            if (idx >= effects.Count) return match.Value;
-
-            var effect = effects[idx];
-            if (effect == null) return match.Value; // 슬롯은 늘렸지만 아직 타입을 안 고른 빈 이펙트
-
-            object value = effect;
-            string finalFieldName = null;
-            foreach (string memberName in match.Groups[2].Value.Split('.'))
-            {
-                if (value == null) return match.Value;
-                var valueType = value.GetType();
-                var field = valueType.GetField(memberName);
-                if (field != null)
-                {
-                    value = field.GetValue(value);
-                    finalFieldName = field.Name;
-                    continue;
-                }
-                var property = valueType.GetProperty(memberName);
-                if (property == null) return match.Value;
-                value = property.GetValue(value);
-                finalFieldName = property.Name;
-            }
-            if (value == null) return match.Value;
-
-            if (state != null && value is int intValue)
-            {
-                // 힘·죄와 벌·민첩·약화 등 보정이 반영된 최종 수치. 보정으로 바뀐 값은 색으로 알려 준다(슬더스 방식)
-                int shown = effect.GetDisplayValue(finalFieldName, intValue, state, this, target);
-                if (shown > intValue) return $"<color={BuffedValueColor}>{shown}</color>";
-                if (shown < intValue) return $"<color={DebuffedValueColor}>{shown}</color>";
-                return shown.ToString();
-            }
-
-            return value.ToString();
-        });
     }
 
     public enum CardType  { Attack, Skill, Power, Status }

@@ -134,7 +134,7 @@ public class CardHandler : MonoBehaviour,
 
         if (_state != CardState.Dragging) return;
         if (_cardView.Data != null &&
-            _cardView.Data.UseMode == CardData.CardUseMode.SelectEnemy &&
+            _cardView.Data.GetUseMode(BattleManager.Instance?.State) == CardData.CardUseMode.SelectEnemy &&
             eventData.position.y >= _dropYThreshold * UiScale)
         {
             _targetingPointerPosition = eventData.position;
@@ -164,7 +164,7 @@ public class CardHandler : MonoBehaviour,
         target = null;
         if (_cardView.Data == null) return false;
 
-        switch (_cardView.Data.UseMode)
+        switch (_cardView.Data.GetUseMode(BattleManager.Instance?.State))
         {
             case CardData.CardUseMode.DropToPlayArea:
                 return eventData.position.y >= _dropYThreshold * UiScale;

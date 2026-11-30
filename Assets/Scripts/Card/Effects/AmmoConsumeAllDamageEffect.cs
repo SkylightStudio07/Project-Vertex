@@ -9,6 +9,14 @@ public class AmmoConsumeAllDamageEffect : CardEffect
     public bool separateHits;
     public EffectTargetSelector targets = EffectTargetSelector.PrimaryTarget;
 
+    // 탄약당 피해 계수도 영거리 사격 배율로 표시한다. 실제 피해에는 실행 시 한 번만 곱한다.
+    public override int GetDisplayValue(string fieldName, int rawValue, CardContext context)
+    {
+        if (fieldName != nameof(damagePerAmmo) || context?.State?.Player == null) return rawValue;
+        var preview = context.CreateAmmoPreview();
+        return UnityEngine.Mathf.RoundToInt(rawValue * preview.Modifiers.DamageMultiplier);
+    }
+
     public override void Execute(CardContext ctx)
     {
         if (ctx?.State == null) return;
@@ -22,6 +30,6 @@ public class AmmoConsumeAllDamageEffect : CardEffect
         int hits = separateHits ? ammo : 1;
         foreach (var target in targets.Resolve(ctx))
             for (int i = 0; i < hits && !target.IsDead; i++)
-                DamageCalculator.Resolve(new DamageInfo(damage, ctx.Source, false, true), target, ctx.State, ctx);
+                CardEvaluation.DealDamage(new DamageInfo(damage, ctx.Source, false, true), target, ctx);
     }
 }

@@ -57,30 +57,15 @@ public class DamageEffect : CardEffect
         }
     }
 
-    public override int GetDisplayValue(string fieldName, int rawValue, BattleState state, CardData card, EnemyInstance target = null)
+    public override int GetDisplayValue(string fieldName, int rawValue, CardContext context)
     {
-        if (fieldName != nameof(amount) || state?.Player == null) return rawValue;
-
-        var previewContext = new CardContext
-            {
-                State = state,
-                Card = card,
-                Target = target,
-                AllEnemies = state.Enemies,
-            }.CreateAmmoPreview();
+        if (fieldName != nameof(amount) || context?.State?.Player == null) return rawValue;
+        var previewContext = context.CreateAmmoPreview();
+        var target = context.Target;
         int baseValue = GetRawAmount(previewContext, target);
-
-        bool isAmmoAttack = card != null && card.AmmoCost > 0;
-        var info = new DamageInfo(baseValue, state.Player, piercing, isAmmoAttack);
-        foreach (var passive in state.Player.Passives)
-            info = passive.PreviewOutgoingDamage(info, state);
-        info = AmmoStatusEvents.ApplyDamageMultiplier(info, previewContext);
-
-        if (target != null)
-            foreach (var passive in target.Passives)
-                info = passive.PreviewIncomingDamage(info, state);
-
-        return info.Amount;
+        var info = new DamageInfo(baseValue, environmentalDamage ? null : previewContext.Source,
+            piercing, previewContext.CardAmmoCost > 0);
+        return CardEvaluation.PreviewDamage(info, target, previewContext).Amount;
     }
 
     public int GetRawAmount(CardContext context, ICombatant target)
@@ -99,10 +84,9 @@ public class DamageEffect : CardEffect
         int resolvedAmount = GetRawAmount(context, target);
         if (resolvedAmount <= 0) return;
         bool isAmmoAttack = context.Card != null && context.Card.AmmoCost > 0;
-        bool killed = DamageCalculator.Resolve(
+        bool killed = CardEvaluation.DealDamage(
             new DamageInfo(resolvedAmount, environmentalDamage ? null : context.Source, piercing, isAmmoAttack),
             target,
-            context.State,
             context);
         if (killed) EffectRunner.ExecuteImmediate(onKillEffects, context);
     }

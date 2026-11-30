@@ -99,7 +99,7 @@ internal static class CardAuthoringUtility
     {
         string korean = type.Name switch
         {
-            "DamageEffect" => "피해", "BlockEffect" => "방어도", "HealEffect" => "회복",
+            "DamageEffect" => "피해", "BlockEffect" => "방어도", "ClearBlockEffect" => "방어도 제거", "HealEffect" => "회복",
             "DrawEffect" => "카드 뽑기", "DiscardEffect" => "손패 선택 버리기",
             "AddAmmoEffect" => "탄약 획득", "ReloadAmmoEffect" => "재장전", "AmmoConsumeAllDamageEffect" => "탄약 전량 소비 공격",
             "ApplyStatusEffect" => "상태 적용·변경", "ApplyStatusAtEndTurnInHandEffect" => "손패 턴 종료 상태",
