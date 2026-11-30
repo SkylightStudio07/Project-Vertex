@@ -10,43 +10,42 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9fed94517fa0815409fca98833d909fb, type: 3}
-  m_Name: "\uB9C8\uCE68\uD45C"
+  m_Name: "\uC11D\uC591\uC774 \uC9C4\uB2E4"
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardImage: {fileID: 7949715245132993457, guid: e03a19e2799547b9b75c01e2186e51fe, type: 3}
+  cardImage: {fileID: 0}
   CardBackground: {fileID: 21300000, guid: 502d3d549eaa8524f86c10abb442105f, type: 3}
   cardType: 0
-  cardRarity: 0
+  cardRarity: 1
   cardOwner: 0
   isWeaponShootingCard: 0
-  cardDescription: "\uD53C\uD574\uB97C {0.amount} \uC90D\uB2C8\uB2E4.\n\uB9C9\uD0C4\uC77C
-    \uACBD\uC6B0 \uC7AC\uC7A5\uC804\uD569\uB2C8\uB2E4."
+  cardDescription: "\uBB34\uC791\uC704 \uC801\uC5D0\uAC8C {0.effects.0.amount}\uC758
+    \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \uC774\uBC88 \uC804\uD22C\uC5D0\uC11C
+    \uC7AC\uC7A5\uC804\uD55C \uD69F\uC218\uB9CC\uD07C \uBC18\uBCF5\uD569\uB2C8\uB2E4."
   upgradedDescription: 
-  useMode: 1
+  useMode: 0
   playCondition:
     rid: -2
   isUpgraded: 0
   normalState:
-    cardName: "\uB9C8\uCE68\uD45C"
-    energyCost: 1
-    ammoCost: 1
+    cardName: "\uC11D\uC591\uC774 \uC9C4\uB2E4"
+    energyCost: 3
+    ammoCost: 0
     energyCostIsX: 0
     ammoCostIsX: 0
     effects:
-    - rid: 7338472044098486445
-    - rid: 8172648442776256734
+    - rid: 8172648628664926222
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
     isRetain: 0
   upgradedState:
-    cardName: "\uB9C8\uCE68\uD45C+"
-    energyCost: 1
-    ammoCost: 1
+    cardName: "\uC11D\uC591\uC774 \uC9C4\uB2E4+"
+    energyCost: 3
+    ammoCost: 0
     energyCostIsX: 0
     ammoCostIsX: 0
     effects:
-    - rid: 8172648442776256738
-    - rid: 8172648442776256739
+    - rid: 8172648628664926223
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
@@ -58,10 +57,22 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7338472044098486445
+    - rid: 8172648628664926222
+      type: {class: RepeatEffect, ns: , asm: Assembly-CSharp}
+      data:
+        count: 1
+        effects:
+        - rid: 8172648628664926224
+    - rid: 8172648628664926223
+      type: {class: RepeatEffect, ns: , asm: Assembly-CSharp}
+      data:
+        count: 1
+        effects:
+        - rid: 8172648628664926225
+    - rid: 8172648628664926224
       type: {class: DamageEffect, ns: , asm: Assembly-CSharp}
       data:
-        amount: 9
+        amount: 5
         scaling:
           source: 0
           target: 0
@@ -79,30 +90,16 @@ MonoBehaviour:
           flatBonus: 0
           percent: 0
         targets:
-          mode: 1
+          mode: 3
         piercing: 0
         environmentalDamage: 0
         hitInterval: 0.08
         onKillEffects: []
         effectiveAgainst: 0
-    - rid: 8172648442776256734
-      type: {class: ConditionalEffect, ns: , asm: Assembly-CSharp}
-      data:
-        condition:
-          rid: 8172648442776256736
-        effectsWhenMet:
-        - rid: 8172648442776256737
-    - rid: 8172648442776256736
-      type: {class: LastAmmoUseCondition, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 8172648442776256737
-      type: {class: ReloadAmmoEffect, ns: , asm: Assembly-CSharp}
-      data:
-        effectsWhenEmpty: []
-    - rid: 8172648442776256738
+    - rid: 8172648628664926225
       type: {class: DamageEffect, ns: , asm: Assembly-CSharp}
       data:
-        amount: 13
+        amount: 7
         scaling:
           source: 0
           target: 0
@@ -120,23 +117,9 @@ MonoBehaviour:
           flatBonus: 0
           percent: 0
         targets:
-          mode: 1
+          mode: 3
         piercing: 0
         environmentalDamage: 0
         hitInterval: 0.08
         onKillEffects: []
         effectiveAgainst: 0
-    - rid: 8172648442776256739
-      type: {class: ConditionalEffect, ns: , asm: Assembly-CSharp}
-      data:
-        condition:
-          rid: 8172648442776256740
-        effectsWhenMet:
-        - rid: 8172648442776256741
-    - rid: 8172648442776256740
-      type: {class: LastAmmoUseCondition, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 8172648442776256741
-      type: {class: ReloadAmmoEffect, ns: , asm: Assembly-CSharp}
-      data:
-        effectsWhenEmpty: []

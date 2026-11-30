@@ -508,7 +508,7 @@ public sealed partial class CardAuthoringWindow : EditorWindow
         "targets" => "효과 대상", "target" => "대상", "scaling" => "동적 수치 보정 (고급)",
         "piercing" => "방어도 관통", "environmentalDamage" => "환경 피해", "hitInterval" => "타격 간격 (초)",
         "condition" => "발동 조건", "effectsWhenMet" => "조건 충족 시 효과", "effects" => "효과 목록",
-        "effectsWhenEmpty" => "빈 탄창 재장전 시 효과", "onKillEffects" => "이 피해로 처치 시 효과",
+        "onKillEffects" => "이 피해로 처치 시 효과",
         "weapon" => "변경할 무기", "status" => "상태 에셋", "source" => "수치 원천",
         "multiplier" => "배수", "flatBonus" => "고정 보너스", _ => ObjectNames.NicifyVariableName(field)
     };

@@ -19,7 +19,7 @@ MonoBehaviour:
   cardOwner: 0
   isWeaponShootingCard: 0
   cardDescription: "\uC7AC\uC7A5\uC804\uD569\uB2C8\uB2E4. \uC7AC\uC7A5\uC804 \uC9C1\uC804
-    \uD0C4\uC57D\uC774 0\uC774\uC5C8\uB2E4\uBA74 \uCE74\uB4DC\uB97C {0.effectsWhenEmpty.0.count}\uC7A5
+    \uD0C4\uC57D\uC774 0\uC774\uC5C8\uB2E4\uBA74 \uCE74\uB4DC\uB97C {0.effectsWhenMet.0.count}\uC7A5
     \uBF51\uC2B5\uB2C8\uB2E4."
   upgradedDescription: 
   useMode: 0
@@ -34,6 +34,7 @@ MonoBehaviour:
     ammoCostIsX: 0
     effects:
     - rid: 7338472044098486423
+    - rid: 7338472044098486428
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
@@ -46,6 +47,7 @@ MonoBehaviour:
     ammoCostIsX: 0
     effects:
     - rid: 7338472044098486425
+    - rid: 7338472044098486430
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
@@ -58,20 +60,40 @@ MonoBehaviour:
     - rid: -2
       type: {class: , ns: , asm: }
     - rid: 7338472044098486423
-      type: {class: ReloadAmmoEffect, ns: , asm: Assembly-CSharp}
+      type: {class: ConditionalEffect, ns: , asm: Assembly-CSharp}
       data:
-        effectsWhenEmpty:
+        condition:
+          rid: 7338472044098486427
+        effectsWhenMet:
         - rid: 7338472044098486424
+    - rid: 7338472044098486427
+      type: {class: PlayerAmmoCondition, ns: , asm: Assembly-CSharp}
+      data:
+        comparison: 2
+        amount: 0
     - rid: 7338472044098486424
       type: {class: DrawEffect, ns: , asm: Assembly-CSharp}
       data:
         count: 2
-    - rid: 7338472044098486425
+    - rid: 7338472044098486428
       type: {class: ReloadAmmoEffect, ns: , asm: Assembly-CSharp}
       data:
-        effectsWhenEmpty:
+    - rid: 7338472044098486425
+      type: {class: ConditionalEffect, ns: , asm: Assembly-CSharp}
+      data:
+        condition:
+          rid: 7338472044098486429
+        effectsWhenMet:
         - rid: 7338472044098486426
+    - rid: 7338472044098486429
+      type: {class: PlayerAmmoCondition, ns: , asm: Assembly-CSharp}
+      data:
+        comparison: 2
+        amount: 0
     - rid: 7338472044098486426
       type: {class: DrawEffect, ns: , asm: Assembly-CSharp}
       data:
         count: 3
+    - rid: 7338472044098486430
+      type: {class: ReloadAmmoEffect, ns: , asm: Assembly-CSharp}
+      data:
