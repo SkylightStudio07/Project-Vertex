@@ -75,12 +75,14 @@ public class PlayedCardCondition : CardCondition
 }
 
 [Serializable]
+[Obsolete("초탄·막탄은 카드 조건으로 쓰지 않는다. 기존 데이터 호환용 (legacy).")]
 public class FirstAmmoUseCondition : CardCondition
 {
     public override bool IsMet(CardContext context) => context?.IsFirstAmmoUse == true;
 }
 
 [Serializable]
+[Obsolete("초탄·막탄은 카드 조건으로 쓰지 않는다. 기존 데이터 호환용 (legacy).")]
 public class LastAmmoUseCondition : CardCondition
 {
     public override bool IsMet(CardContext context) => context?.IsLastAmmoUse == true;

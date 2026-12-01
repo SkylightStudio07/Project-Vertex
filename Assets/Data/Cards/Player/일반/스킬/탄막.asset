@@ -10,35 +10,40 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9fed94517fa0815409fca98833d909fb, type: 3}
-  m_Name: "\uC0AC\uACA9 \uD6C4 \uC774\uB3D9"
+  m_Name: 탄막
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardImage: {fileID: 21300000, guid: 6cfb189304a141da82a46af80818ec61, type: 3}
+  cardImage: {fileID: 21300000, guid: 78ff3f4ae7074f12a78f988f3a1ff9ae, type: 3}
   CardBackground: {fileID: 21300000, guid: 502d3d549eaa8524f86c10abb442105f, type: 3}
-  cardType: 2
+  cardType: 1
   cardRarity: 0
   cardOwner: 0
   isWeaponShootingCard: 0
-  cardDescription: "\uC774\uBC88 \uC804\uD22C \uB3D9\uC548 \uC7AC\uC7A5\uC804 \uD6C4
-    \uCC98\uC74C \uD0C4\uC57D\uC744 \uC0AC\uC6A9\uD558\uB294 \uCE74\uB4DC\uB97C \uC0AC\uC6A9\uD560
-    \uB54C\uB9C8\uB2E4 \uBC29\uC5B4\uB3C4\uB97C 5 \uC5BB\uC2B5\uB2C8\uB2E4."
+  cardDescription: "\uC774\uBC88 \uD134 \uB3D9\uC548 \uD0C4\uC57D\uC744 \uC0AC\uC6A9\uD558\uBA74 \uC0AC\uC6A9\uD55C \uD0C4\uC57D 1\uAC1C\uB2F9 \uBC29\uC5B4\uB3C4\uB97C {0.amount} \uC5BB\uC2B5\uB2C8\uB2E4."
+  upgradedDescription: 
   useMode: 0
+  playCondition:
+    rid: -2
   isUpgraded: 0
   normalState:
-    cardName: "\uC0AC\uACA9 \uD6C4 \uC774\uB3D9"
+    cardName: 탄막
     energyCost: 1
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
-    - rid: 7338472044098486417
+    - rid: 7338472044098486407
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
     isRetain: 0
   upgradedState:
-    cardName: "\uC0AC\uACA9 \uD6C4 \uC774\uB3D9+"
+    cardName: 탄막+
     energyCost: 1
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
-    - rid: 7338472044098486418
+    - rid: 7338472044098486408
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
@@ -48,35 +53,43 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 7338472044098486417
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 7338472044098486407
       type: {class: ApplyStatusEffect, ns: , asm: Assembly-CSharp}
       data:
-        status: {fileID: 11400000, guid: 76b8fe91d6dd0b0438a9515a2ce11c2a, type: 2}
+        status: {fileID: 11400000, guid: 1d66e632e1e539d40a74dc9c41ccd65d, type: 2}
         operation: 0
-        amount: 1
+        amount: 5
         scaling:
           source: 0
           target: 0
           status: {fileID: 0}
           multiplier: 0
           flatBonus: 0
-        potency: 5
+          percent: 0
+        potency: 0
         secondaryPotency: 0
         targets:
           mode: 0
-    - rid: 7338472044098486418
+        negative: 0
+        snapshotPotencyAsBlock: 0
+    - rid: 7338472044098486408
       type: {class: ApplyStatusEffect, ns: , asm: Assembly-CSharp}
       data:
-        status: {fileID: 11400000, guid: 76b8fe91d6dd0b0438a9515a2ce11c2a, type: 2}
+        status: {fileID: 11400000, guid: 1d66e632e1e539d40a74dc9c41ccd65d, type: 2}
         operation: 0
-        amount: 1
+        amount: 7
         scaling:
           source: 0
           target: 0
           status: {fileID: 0}
           multiplier: 0
           flatBonus: 0
-        potency: 5
+          percent: 0
+        potency: 0
         secondaryPotency: 0
         targets:
           mode: 0
+        negative: 0
+        snapshotPotencyAsBlock: 0

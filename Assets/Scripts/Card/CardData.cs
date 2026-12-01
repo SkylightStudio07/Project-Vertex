@@ -96,6 +96,11 @@ public class CardData : ScriptableObject
     // {인덱스.필드명} 토큰 지원 — GetFullDescription() 참고. 기본/강화 공용 템플릿 하나만 작성.
     // EffectTokenHint가 인스펙터에 사용 가능 토큰 목록과 치환 미리보기를 띄워준다.
     [SerializeField, EffectTokenHint("normalState.effects")] public string cardDescription;
+    // 강화로 문구 자체가 바뀌는 카드용 (예: "다음 카드" → "다음 두 카드", "무작위로" → "선택해서").
+    // 비워 두면 강화 상태도 cardDescription을 쓴다. 토큰은 강화 상태의 이펙트 기준으로 치환된다.
+    [Tooltip("비우면 기본 설명을 강화에도 사용합니다. 강화로 문구가 바뀌는 카드만 작성하세요.")]
+    [SerializeField, EffectTokenHint("upgradedState.effects", nameof(cardDescription))] public string upgradedDescription;
+    public bool HasUpgradedDescription => !string.IsNullOrEmpty(upgradedDescription);
     [SerializeField] private CardUseMode useMode = CardUseMode.DropToPlayArea;
     [Tooltip("사용 조건. 비우면 언제나 쓸 수 있다 (예: 회수 — 특정 카드가 소멸 더미에 있을 때만)")]
     [SerializeReference, SubclassPicker] private CardCondition playCondition;
@@ -156,6 +161,7 @@ public class CardData : ScriptableObject
 
     // cardDescription의 {인덱스.필드명} 토큰을 ActiveEffects[인덱스]의 public 필드값으로 치환한다.
     // 예) "적에게 {0.amount}의 피해를 {0.hitCount}회 줍니다." → "적에게 5의 피해를 3회 줍니다."
+    // 안쪽 리스트는 숫자 조각으로 연다: "초탄이면 방어도를 {1.OnMet.0.amount} 얻습니다." (OnMet = effectsWhenMet 별칭)
     // ActiveEffects가 강화 여부에 따라 다른 리스트를 반환하므로 강화 수치는 자동 반영됨.
     // 템플릿은 기본/강화 공용 하나만 작성하면 된다. 잘못된 토큰(인덱스 초과, 없는 필드)은 원문 그대로 노출.
     //
@@ -176,8 +182,13 @@ public class CardData : ScriptableObject
     }
     public int GetEnergyCost(bool upgraded) => StateOf(upgraded).energyCost;
     public int GetAmmoCost(bool upgraded)   => StateOf(upgraded).ammoCost;
+    public bool IsEnergyCostX(bool upgraded) => StateOf(upgraded).energyCostIsX;
+    public bool IsAmmoCostX(bool upgraded)   => StateOf(upgraded).ammoCostIsX;
+    // 비용 칸 표시용 문자열 (X 비용이면 "X")
+    public string EnergyCostLabel => ActiveState.energyCostIsX ? "X" : EnergyCost.ToString();
+    public string AmmoCostLabel   => ActiveState.ammoCostIsX ? "X" : AmmoCost.ToString();
 
-    // 상태 플래그로 정해지는 키워드 (표시 이름). 설명문 템플릿에 직접 적는 대신 강화로 생기는 키워드를 자동 표기할 때 쓴다.
+    // 상태 플래그로 정해지는 키워드 (표시 이름). 설명문 조립은 GetDescription이 하고, 이 목록은 조회용.
     public List<string> GetKeywords(bool upgraded)
     {
         var st = StateOf(upgraded);
@@ -194,11 +205,30 @@ public class CardData : ScriptableObject
     private const string BuffedValueColor = "#6FE38A";   // 보정으로 오른 수치
     private const string DebuffedValueColor = "#FF6B5E"; // 보정으로 내린 수치
 
-    // 특효 키워드("생체·신비 특효")는 설명문 템플릿에 적혀 있지 않으면 앞에 자동으로 붙인다.
-    // 겨냥 중인 적에게 특효가 걸리면 강조색(청록)으로 칠한다.
+    // 설명문 최종 조립: [선천성, 휘발성.] [○○ 특효.] 본문 [소멸, 보존.]
+    // 특수 키워드(선천성·휘발성·소멸·보존)는 카드 자체의 상태 플래그로 자동 표기한다 — 설명문에 직접 적지 않는다.
+    // (효과 문장 속의 "카드 1장을 소멸" 같은 표현은 키워드가 아니므로 설명문에 그대로 쓴다)
     public string GetDescription(bool upgraded, BattleState state = null, EnemyInstance target = null)
     {
         string text = ResolveDescription(upgraded, state, target);
+        text = PrependTraitKeyword(text, upgraded, target);
+
+        var st = StateOf(upgraded);
+        string front = JoinKeywords(st.isInnate ? "선천성" : null, st.isEthereal ? "휘발성" : null);
+        // 파워는 플래그와 무관하게 항상 소멸하므로 소멸을 표시하지 않는다
+        string back = JoinKeywords(st.isExhaust && Type != CardType.Power ? "소멸" : null, st.isRetain ? "보존" : null);
+
+        var sb = new System.Text.StringBuilder();
+        if (front != null) sb.Append(front);
+        if (!string.IsNullOrEmpty(text)) { if (sb.Length > 0) sb.Append(' '); sb.Append(text); }
+        if (back != null) { if (sb.Length > 0) sb.Append(' '); sb.Append(back); }
+        return sb.ToString();
+    }
+
+    // 특효 키워드("생체·신비 특효")는 설명문 템플릿에 적혀 있지 않으면 앞에 자동으로 붙인다.
+    // 겨냥 중인 적에게 특효가 걸리면 강조색(청록)으로 칠한다.
+    private string PrependTraitKeyword(string text, bool upgraded, EnemyInstance target)
+    {
         var traits = EffectiveTraitsOf(upgraded);
         if (traits == EnemyTrait.None) return text;
         string keyword = EnemyTraits.Label(traits) + " 특효";
@@ -206,6 +236,14 @@ public class CardData : ScriptableObject
         // 속성이 아직 공개되지 않은 적(기록 2편 전)에게는 강조하지 않는다 — 강조로 속성이 드러나므로
         if (target != null && EnemyTraits.HasAny(target, traits) && MaterialArchive.TraitsRevealed(target.Data)) keyword = $"<color={EffectiveKeywordColor}>{keyword}</color>";
         return string.IsNullOrEmpty(text) ? keyword + "." : keyword + ". " + text;
+    }
+
+    // "소멸." / "소멸, 보존." — 키워드가 없으면 null
+    private static string JoinKeywords(string first, string second)
+    {
+        if (first == null && second == null) return null;
+        if (first == null || second == null) return (first ?? second) + ".";
+        return first + ", " + second + ".";
     }
 
     private const string EffectiveKeywordColor = "#0DB8F2";
@@ -218,11 +256,25 @@ public class CardData : ScriptableObject
         return traits;
     }
 
+    // 설명문 토큰에서 긴 필드명 대신 쓸 수 있는 짧은 이름. 필드명은 에셋에 저장되므로 바꾸지 않고 토큰에서만 바꿔 읽는다.
+    // 예) {1.OnMet.0.amount} == {1.effectsWhenMet.0.amount}
+    private static readonly Dictionary<string, string> TokenAliases = new()
+    {
+        { "OnMet", nameof(ConditionalEffect.effectsWhenMet) },
+    };
+    public static string TokenAliasToField(string name) => TokenAliases.TryGetValue(name, out var field) ? field : name;
+    public static string FieldToTokenAlias(string field)
+    {
+        foreach (var pair in TokenAliases) if (pair.Value == field) return pair.Key;
+        return field;
+    }
+
     private string ResolveDescription(bool upgraded, BattleState state, EnemyInstance target)
     {
-        if (string.IsNullOrEmpty(cardDescription)) return string.Empty;
+        string template = upgraded && HasUpgradedDescription ? upgradedDescription : cardDescription;
+        if (string.IsNullOrEmpty(template)) return string.Empty;
         var effects = EffectsOf(upgraded);
-        return Regex.Replace(cardDescription, @"\{(\d+)\.([\w.]+)\}", match =>
+        return Regex.Replace(template, @"\{(\d+)\.([\w.]+)\}", match =>
         {
             if (!int.TryParse(match.Groups[1].Value, out int idx)) return match.Value;
             if (idx >= effects.Count) return match.Value;
@@ -230,30 +282,40 @@ public class CardData : ScriptableObject
             var effect = effects[idx];
             if (effect == null) return match.Value; // 슬롯은 늘렸지만 아직 타입을 안 고른 빈 이펙트
 
+            // 경로 조각이 숫자면 리스트 인덱스로 본다 — 조건부·처치 시 효과처럼 안쪽 리스트에 든 수치용.
+            // 예) {1.effectsWhenMet.0.amount}, {0.conditionalBonuses.0.amount}
+            // 보정 표시는 그 수치를 직접 가진 이펙트에 맡긴다 (조건부 안의 방어도면 그 BlockEffect의 민첩 보정).
+            // 이펙트가 아닌 하위 객체의 수치(scaling.multiplier, conditionalBonuses.0.amount 등)는 원시값 그대로.
             object value = effect;
+            CardEffect fieldOwner = null; // 마지막 필드를 직접 가진 이펙트
             string finalFieldName = null;
             foreach (string memberName in match.Groups[2].Value.Split('.'))
             {
                 if (value == null) return match.Value;
-                var valueType = value.GetType();
-                var field = valueType.GetField(memberName);
-                if (field != null)
+                if (int.TryParse(memberName, out int listIndex))
                 {
-                    value = field.GetValue(value);
-                    finalFieldName = field.Name;
+                    if (value is not System.Collections.IList list || listIndex < 0 || listIndex >= list.Count)
+                        return match.Value;
+                    value = list[listIndex];
+                    fieldOwner = null;
+                    finalFieldName = null;
                     continue;
                 }
-                var property = valueType.GetProperty(memberName);
-                if (property == null) return match.Value;
-                value = property.GetValue(value);
-                finalFieldName = property.Name;
+
+                var valueType = value.GetType();
+                var field = valueType.GetField(TokenAliasToField(memberName));
+                var property = field == null ? valueType.GetProperty(memberName) : null;
+                if (field == null && property == null) return match.Value;
+                fieldOwner = value as CardEffect;
+                finalFieldName = memberName;
+                value = field != null ? field.GetValue(value) : property.GetValue(value);
             }
             if (value == null) return match.Value;
 
-            if (state != null && value is int intValue)
+            if (state != null && value is int intValue && fieldOwner != null)
             {
                 // 힘·죄와 벌·민첩·약화 등 보정이 반영된 최종 수치. 보정으로 바뀐 값은 색으로 알려 준다(슬더스 방식)
-                int shown = effect.GetDisplayValue(finalFieldName, intValue, state, this, target);
+                int shown = fieldOwner.GetDisplayValue(finalFieldName, intValue, state, this, target);
                 if (shown > intValue) return $"<color={BuffedValueColor}>{shown}</color>";
                 if (shown < intValue) return $"<color={DebuffedValueColor}>{shown}</color>";
                 return shown.ToString();

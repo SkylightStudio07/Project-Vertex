@@ -10,36 +10,38 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9fed94517fa0815409fca98833d909fb, type: 3}
-  m_Name: "\uC3D8\uACE0 \uC228\uAE30"
+  m_Name: 응사
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardImage: {fileID: 6247776630945761362, guid: 7695dca3c2194dd8bc4e5cb5af3b5f78, type: 3}
+  cardImage: {fileID: 21300000, guid: 430db4cc727e40cfbc2c5c80aa29d1c0, type: 3}
   CardBackground: {fileID: 21300000, guid: 502d3d549eaa8524f86c10abb442105f, type: 3}
   cardType: 0
   cardRarity: 0
   cardOwner: 0
   isWeaponShootingCard: 0
-  cardDescription: "\uD53C\uD574\uB97C 7 \uC90D\uB2C8\uB2E4. \uB9C9\uD0C4\uC774\uBA74
-    \uBC29\uC5B4\uB3C4\uB97C 8 \uC5BB\uC2B5\uB2C8\uB2E4."
+  cardDescription: "\uBC29\uC5B4\uB3C4\uB97C {0.amount} \uC5BB\uACE0 \uD53C\uD574\uB97C
+    {1.amount} \uC90D\uB2C8\uB2E4."
   useMode: 1
+  playCondition:
+    rid: -2
   isUpgraded: 0
   normalState:
-    cardName: "\uC3D8\uACE0 \uC228\uAE30"
-    energyCost: 1
+    cardName: 응사
+    energyCost: 0
     ammoCost: 1
     effects:
-    - rid: 7338472044098486381
-    - rid: 7338472044098486382
+    - rid: 7338472044098486403
+    - rid: 7338472044098486404
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
     isRetain: 0
   upgradedState:
-    cardName: "\uC3D8\uACE0 \uC228\uAE30+"
-    energyCost: 1
+    cardName: 응사+
+    energyCost: 0
     ammoCost: 1
     effects:
-    - rid: 7338472044098486385
-    - rid: 7338472044098486386
+    - rid: 7338472044098486405
+    - rid: 7338472044098486406
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
@@ -49,83 +51,85 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 7338472044098486381
-      type: {class: DamageEffect, ns: , asm: Assembly-CSharp}
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 7338472044098486403
+      type: {class: BlockEffect, ns: , asm: Assembly-CSharp}
       data:
-        amount: 7
+        amount: 4
         scaling:
           source: 0
           target: 0
           status: {fileID: 0}
           multiplier: 0
           flatBonus: 0
+          percent: 0
+        targets:
+          mode: 0
+    - rid: 7338472044098486404
+      type: {class: DamageEffect, ns: , asm: Assembly-CSharp}
+      data:
+        amount: 4
+        scaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
         conditionalBonuses: []
         hitCount: 1
+        hitCountScaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
         targets:
           mode: 1
         piercing: 0
         environmentalDamage: 0
         hitInterval: 0.08
         onKillEffects: []
-    - rid: 7338472044098486382
-      type: {class: ConditionalEffect, ns: , asm: Assembly-CSharp}
-      data:
-        condition:
-          rid: 7338472044098486383
-        effectsWhenMet:
-        - rid: 7338472044098486384
-    - rid: 7338472044098486383
-      type: {class: LastAmmoUseCondition, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 7338472044098486384
+        effectiveAgainst: 0
+    - rid: 7338472044098486405
       type: {class: BlockEffect, ns: , asm: Assembly-CSharp}
       data:
-        amount: 8
+        amount: 5
         scaling:
           source: 0
           target: 0
           status: {fileID: 0}
           multiplier: 0
           flatBonus: 0
+          percent: 0
         targets:
           mode: 0
-    - rid: 7338472044098486385
+    - rid: 7338472044098486406
       type: {class: DamageEffect, ns: , asm: Assembly-CSharp}
       data:
-        amount: 7
+        amount: 5
         scaling:
           source: 0
           target: 0
           status: {fileID: 0}
           multiplier: 0
           flatBonus: 0
+          percent: 0
         conditionalBonuses: []
         hitCount: 1
+        hitCountScaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
         targets:
           mode: 1
         piercing: 0
         environmentalDamage: 0
         hitInterval: 0.08
         onKillEffects: []
-    - rid: 7338472044098486386
-      type: {class: ConditionalEffect, ns: , asm: Assembly-CSharp}
-      data:
-        condition:
-          rid: 7338472044098486387
-        effectsWhenMet:
-        - rid: 7338472044098486388
-    - rid: 7338472044098486387
-      type: {class: LastAmmoUseCondition, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 7338472044098486388
-      type: {class: BlockEffect, ns: , asm: Assembly-CSharp}
-      data:
-        amount: 8
-        scaling:
-          source: 0
-          target: 0
-          status: {fileID: 0}
-          multiplier: 0
-          flatBonus: 0
-        targets:
-          mode: 0
+        effectiveAgainst: 0

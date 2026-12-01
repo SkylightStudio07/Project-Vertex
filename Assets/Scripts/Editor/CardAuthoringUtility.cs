@@ -23,9 +23,9 @@ internal static class CardAuthoringUtility
         Normal.SetValue(card, new CardUpgradeState { cardName = "새 카드", energyCost = 1, effects = new List<CardEffect>() });
         Upgraded.SetValue(card, new CardUpgradeState { cardName = "새 카드+", energyCost = 1, effects = new List<CardEffect>() });
         card.isUpgraded = false;
-        // Both PNGs use Multiple Sprite import mode with one sliced Sprite each.
-        card.cardImage = LoadDefaultSprite("Assets/Art/Cards/Default Artwork _ Player Card V2.png");
-        card.CardBackground = LoadDefaultSprite("Assets/Art/Cards/Player Card V2.png");
+        // 기본 일러스트는 비운다: V3 프레임의 빈 그림 칸이 보인다. (예전 V2 기본 그림은 V3 그림 칸과 비율이 다름)
+        card.cardImage = null;
+        card.CardBackground = LoadDefaultSprite("Assets/Art/Cards/Player Card V3.png");
     }
 
     private static Sprite LoadDefaultSprite(string path)

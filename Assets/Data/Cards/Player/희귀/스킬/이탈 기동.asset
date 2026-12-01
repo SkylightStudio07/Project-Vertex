@@ -10,38 +10,46 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9fed94517fa0815409fca98833d909fb, type: 3}
-  m_Name: "\uAD8C\uCD1D \uC900\uBE44"
+  m_Name: "\uC774\uD0C8 \uAE30\uB3D9"
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardImage: {fileID: 21300000, guid: 1267c2cd547741fbbb27fb61051c280a, type: 3}
+  cardImage: {fileID: 4383838760342230339, guid: baf640f332574927ad262ccf19e8bd34, type: 3}
   CardBackground: {fileID: 21300000, guid: 502d3d549eaa8524f86c10abb442105f, type: 3}
   cardType: 1
-  cardRarity: 0
+  cardRarity: 1
   cardOwner: 0
   isWeaponShootingCard: 0
-  cardDescription: "\uAD8C\uCD1D\uC73C\uB85C \uC804\uD658\uD569\uB2C8\uB2E4. \uC774\uBC88
-    \uD134 \uB2E4\uC74C \uD0C4\uC57D\uC744 \uC0AC\uC6A9\uD558\uB294 \uCE74\uB4DC\uC758
-    \uC5D0\uB108\uC9C0 \uBE44\uC6A9\uC774 1 \uAC10\uC18C\uD569\uB2C8\uB2E4."
+  cardDescription: "\uAD8C\uCD1D\uC73C\uB85C \uC804\uD658\uD569\uB2C8\uB2E4.\n\uCE74\uB4DC\uB97C
+    {1.count}\uC7A5 \uBF51\uACE0 \uC5D0\uB108\uC9C0\uB97C {2.amount} \uC5BB\uC2B5\uB2C8\uB2E4."
+  upgradedDescription: 
   useMode: 0
+  playCondition:
+    rid: -2
   isUpgraded: 0
   normalState:
-    cardName: "\uAD8C\uCD1D \uC900\uBE44"
-    energyCost: 1
+    cardName: "\uC774\uD0C8 \uAE30\uB3D9"
+    energyCost: 0
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
-    - rid: 7338472044098486431
-    - rid: 7338472044098486432
-    isExhaust: 0
+    - rid: 8172648628664926208
+    - rid: 8172648628664926209
+    - rid: 8172648628664926210
+    isExhaust: 1
     isEthereal: 0
     isInnate: 0
     isRetain: 0
   upgradedState:
-    cardName: "\uAD8C\uCD1D \uC900\uBE44+"
-    energyCost: 1
+    cardName: "\uC774\uD0C8 \uAE30\uB3D9+"
+    energyCost: 0
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
-    - rid: 7338472044098486433
-    - rid: 7338472044098486434
-    isExhaust: 0
+    - rid: 8172648628664926211
+    - rid: 8172648628664926212
+    - rid: 8172648628664926213
+    isExhaust: 1
     isEthereal: 0
     isInnate: 0
     isRetain: 0
@@ -50,15 +58,19 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 7338472044098486431
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 8172648628664926208
       type: {class: ChangeWeaponEffect, ns: , asm: Assembly-CSharp}
       data:
         weapon: {fileID: 11400000, guid: 59d36d0a3a61cc247b3da2a24b699db7, type: 2}
-    - rid: 7338472044098486432
-      type: {class: ApplyStatusEffect, ns: , asm: Assembly-CSharp}
+    - rid: 8172648628664926209
+      type: {class: DrawEffect, ns: , asm: Assembly-CSharp}
       data:
-        status: {fileID: 11400000, guid: fe95fb50eae263f4bac121c658244511, type: 2}
-        operation: 0
+        count: 1
+    - rid: 8172648628664926210
+      type: {class: GainEnergyEffect, ns: , asm: Assembly-CSharp}
+      data:
         amount: 1
         scaling:
           source: 0
@@ -66,27 +78,23 @@ MonoBehaviour:
           status: {fileID: 0}
           multiplier: 0
           flatBonus: 0
-        potency: 1
-        secondaryPotency: 0
-        targets:
-          mode: 0
-    - rid: 7338472044098486433
+          percent: 0
+    - rid: 8172648628664926211
       type: {class: ChangeWeaponEffect, ns: , asm: Assembly-CSharp}
       data:
         weapon: {fileID: 11400000, guid: 59d36d0a3a61cc247b3da2a24b699db7, type: 2}
-    - rid: 7338472044098486434
-      type: {class: ApplyStatusEffect, ns: , asm: Assembly-CSharp}
+    - rid: 8172648628664926212
+      type: {class: DrawEffect, ns: , asm: Assembly-CSharp}
       data:
-        status: {fileID: 11400000, guid: fe95fb50eae263f4bac121c658244511, type: 2}
-        operation: 0
-        amount: 1
+        count: 1
+    - rid: 8172648628664926213
+      type: {class: GainEnergyEffect, ns: , asm: Assembly-CSharp}
+      data:
+        amount: 2
         scaling:
           source: 0
           target: 0
           status: {fileID: 0}
           multiplier: 0
           flatBonus: 0
-        potency: 1
-        secondaryPotency: 0
-        targets:
-          mode: 0
+          percent: 0

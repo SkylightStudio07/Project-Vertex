@@ -19,7 +19,8 @@ MonoBehaviour:
   cardOwner: 1
   isWeaponShootingCard: 0
   cardDescription: "{0.targets}\uC5D0\uAC8C {0.amount}\uC758 \uB370\uBBF8\uC9C0\uB97C
-    \uC8FC\uACE0 {1.status}\uB97C {1.amount} \uBD80\uC5EC\uD55C\uB2E4. \uC18C\uBA78"
+    \uC8FC\uACE0 {1.status}\uB97C {1.amount} \uBD80\uC5EC\uD55C\uB2E4."
+  upgradedDescription: 
   useMode: 1
   playCondition:
     rid: -2
@@ -28,6 +29,8 @@ MonoBehaviour:
     cardName: "\uD560\uD034\uAE30"
     energyCost: 1
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
     - rid: 5573463116610797670
     - rid: 5573463116610797671
@@ -39,6 +42,8 @@ MonoBehaviour:
     cardName: "\uD560\uD034\uAE30+"
     energyCost: 1
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
     - rid: 5573463116610797672
     - rid: 2470581146967605255
@@ -71,6 +76,7 @@ MonoBehaviour:
         targets:
           mode: 1
         negative: 0
+        snapshotPotencyAsBlock: 0
     - rid: 5573463116610797670
       type: {class: DamageEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -116,6 +122,7 @@ MonoBehaviour:
         targets:
           mode: 1
         negative: 0
+        snapshotPotencyAsBlock: 0
     - rid: 5573463116610797672
       type: {class: DamageEffect, ns: , asm: Assembly-CSharp}
       data:
