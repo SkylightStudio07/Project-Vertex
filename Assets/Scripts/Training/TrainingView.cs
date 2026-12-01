@@ -141,6 +141,7 @@ public class TrainingView : MonoBehaviour
 
         closeButton.onClick.AddListener(() => gameObject.SetActive(false));
         sortieButton.onClick.AddListener(Sortie);
+        BuildWeaponPicker();
         deckEditButton.onClick.AddListener(() => ShowScreen(Screen.Deck));
         resetDeckButton.onClick.AddListener(() => { ResetDeck(); RefreshMain(); });
         deckBackButton.onClick.AddListener(() => ShowScreen(Screen.Main));
@@ -594,6 +595,60 @@ public class TrainingView : MonoBehaviour
         _                        => "일반",
     };
 
+    // ── 무기 ──
+    // 덱 편집 버튼 아래 빈 줄에 "무기 < 권총 >" 한 줄을 코드로 만든다 (MainScreen 1672×941 좌상단 기준).
+    private int _weaponIndex;
+    private TextMeshProUGUI _weaponName;
+
+    private List<WeaponData> Weapons => roster != null && roster.weapons != null ? roster.weapons : null;
+    private WeaponData SelectedWeapon
+    {
+        get
+        {
+            var list = Weapons;
+            return list != null && list.Count > 0 ? list[Mathf.Clamp(_weaponIndex, 0, list.Count - 1)] : null;
+        }
+    }
+
+    private void BuildWeaponPicker()
+    {
+        var list = Weapons;
+        if (list == null || list.Count == 0) return;
+        var parent = sortieButton.transform.parent;
+        var font = deckCountText.font;
+        Color ink = CompanionSkillUIKit.Ink;
+        const float x = 1150f, y = 713f, h = 30f;
+        var label = CompanionSkillUIKit.Text(parent, "WeaponLabel", font, x, y, 56f, h, 18, CompanionSkillUIKit.Muted, TextAlignmentOptions.Left, FontStyles.Bold);
+        label.text = "무기";
+        MakeWeaponArrow(parent, font, "<", x + 56f, y, h, -1);
+        var back = CompanionSkillUIKit.Pic(parent, "WeaponName", null, x + 56f + h + 4f, y, 150f, h);
+        back.color = ink;
+        _weaponName = CompanionSkillUIKit.Text(back.transform, "Label", font, 0, 0, 150f, h, 18, CompanionSkillUIKit.Paper, TextAlignmentOptions.Center, FontStyles.Bold);
+        MakeWeaponArrow(parent, font, ">", x + 56f + h + 4f + 150f + 4f, y, h, 1);
+        RefreshWeapon();
+    }
+
+    private void MakeWeaponArrow(Transform parent, TMP_FontAsset font, string glyph, float x, float y, float size, int step)
+    {
+        var img = CompanionSkillUIKit.Pic(parent, "Weapon" + (step < 0 ? "Prev" : "Next"), null, x, y, size, size);
+        img.color = new Color(0.8f, 0.82f, 0.84f, 1f);
+        img.raycastTarget = true;
+        CompanionSkillUIKit.Text(img.transform, "Label", font, 0, 0, size, size, 20, CompanionSkillUIKit.Ink, TextAlignmentOptions.Center, FontStyles.Bold).text = glyph;
+        img.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+        {
+            int n = Weapons.Count;
+            _weaponIndex = ((_weaponIndex + step) % n + n) % n;
+            UISfx.Play("ui_click");
+            RefreshWeapon();
+        });
+    }
+
+    private void RefreshWeapon()
+    {
+        var weapon = SelectedWeapon;
+        if (_weaponName != null) _weaponName.text = weapon != null ? weapon.WeaponName : "";
+    }
+
     // ── 출격 ──
     private void Sortie()
     {
@@ -604,7 +659,7 @@ public class TrainingView : MonoBehaviour
             return;
         }
         sortieButton.interactable = false;
-        TrainingSession.Begin(_encounter, _deck, _companions);
+        TrainingSession.Begin(_encounter, _deck, _companions, SelectedWeapon);
         UISfx.Play("ui_deploy");
         SceneTransition.Load(runSceneName, "훈련", "모의 전투를 시작합니다", "TRAINING  //  SIMULATION", "SIM");
     }

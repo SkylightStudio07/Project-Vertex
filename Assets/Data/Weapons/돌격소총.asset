@@ -10,12 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1349952706e94ca2a9682f12b6b50531, type: 3}
-  m_Name: "기관단총"
+  m_Name: "\uB3CC\uACA9\uC18C\uCD1D"
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  weaponName: "기관단총"
+  weaponName: "\uB3CC\uACA9\uC18C\uCD1D"
   shootingCard: {fileID: 11400000, guid: 87b9344e6f3047b0a4f21b3b3ba5efe6, type: 2}
-  maxAmmo: 3
-  usesAmmoBoundary: 1
+  maxAmmo: 6
+  reloadCard: {fileID: 0}
+  reloadAmount: 0
+  shotLimit: 0
+  burstShootingCard: {fileID: 11400000, guid: fa1ecbba2e5762e4b8efae5b755dd566, type: 2}
+  fireSelectorCard: {fileID: 11400000, guid: a7b9cb1de1c97bf47b057e4e31e19afa, type: 2}
+  usesAmmoBoundary: 0
   upgradeType: 0
   upgradeValues: 
   upgradeCosts: 

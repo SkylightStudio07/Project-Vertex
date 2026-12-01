@@ -32,6 +32,12 @@ public class WeaponData : ScriptableObject
     [Tooltip("한 런에서 이 무기로 사격할 수 있는 횟수. 다 쓰면 기본 무기로 돌아가고 이 무기로 바꾸는 카드는 덱에서 빠집니다. 0이면 제한 없음")]
     [SerializeField, Min(0)] private int shotLimit;
 
+    [Header("조정간 (돌격소총)")]
+    [Tooltip("연사 모드일 때 무기 사격 카드를 이 카드의 사본으로 바꿉니다. 비우면 조정간이 없는 무기")]
+    [SerializeField] private CardData burstShootingCard;
+    [Tooltip("이 무기를 든 동안 매 턴 손패에 넣어 주는 조정간 전환 카드 (휘발성). 비우면 넣지 않습니다")]
+    [SerializeField] private CardData fireSelectorCard;
+
     [Header("초탄 · 막탄")]
     [Tooltip("켜면 재장전 후 처음 탄약을 쓰는 카드(초탄)와 탄창을 비우는 카드(막탄) 판정이 이 무기에 적용됩니다.")]
     [SerializeField] private bool usesAmmoBoundary;
@@ -50,6 +56,9 @@ public class WeaponData : ScriptableObject
     public int ReloadAmount => Mathf.Max(0, reloadAmount);
     public int ShotLimit => Mathf.Max(0, shotLimit);
     public bool UsesAmmoBoundary => usesAmmoBoundary;
+    public CardData BurstShootingCard => burstShootingCard;
+    public CardData FireSelectorCard => fireSelectorCard;
+    public bool HasFireSelector => burstShootingCard != null;
 
     public WeaponUpgradeType UpgradeType => upgradeType;
     public int MaxUpgradeLevel => upgradeType == WeaponUpgradeType.None || upgradeValues == null ? 0 : upgradeValues.Length;

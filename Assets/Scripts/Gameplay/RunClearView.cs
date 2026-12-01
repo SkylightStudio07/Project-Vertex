@@ -54,6 +54,7 @@ public class RunClearView : MonoBehaviour
         _group = GetComponent<CanvasGroup>();
         if (useV3) _v3 = BuildV3();
         SetVisible(false);
+        ReturnToBaseMenu.Create(this, titleText != null ? titleText.font : null);
         if (restartButton != null)
         {
             restartButton.onClick.AddListener(ReturnToLobby);
@@ -106,6 +107,26 @@ public class RunClearView : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(encounter.bossTitle)) return encounter.bossTitle;
         var first = encounter.enemies != null && encounter.enemies.Count > 0 ? encounter.enemies[0] : null;
         return first != null ? first.enemyName : encounter.name;
+    }
+
+    public bool IsOpen => _open;
+
+    // 도중 귀환 (ReturnToBaseMenu). 훈련은 바로 기지로 돌아가고, 실전은 패배와 똑같이 정산한 뒤 결과 화면을 띄운다.
+    public void Retreat()
+    {
+        if (_open) return;
+        if (TrainingSession.IsActive)
+        {
+            _open = true;
+            ReturnToLobby();
+            return;
+        }
+        if (QuestManager.Instance != null) QuestManager.Instance.SettleRun();
+        int talin = SettleTalin();
+        int floor = RunData.Instance != null ? RunData.Instance.currentFloor + 1 : 0;
+        int chapter = GameManager.Instance != null ? GameManager.Instance.Chapter : 1;
+        RecordRun(cleared: false, talin);
+        Show("작전 중단", $"{chapter}막 {floor}층에서 철수했습니다" + TalinSuffix(talin), success: false);
     }
 
     private void HandleDefeat()

@@ -33,6 +33,39 @@ public class BattleState
         _magazineBonuses[weapon] = bonus + amount;
         if (CurrentWeapon == weapon) ReloadAmmo();
     }
+    // ── 조정간 (WeaponData.BurstShootingCard가 있는 무기) ──
+    // 연사면 무기 사격 카드가 연사 카드로 바뀐다. 전환은 매 턴 손패에 들어오는 조정간 카드로 한다.
+    public bool BurstFire { get; private set; }
+    public bool HasFireSelector => CurrentWeapon != null && CurrentWeapon.HasFireSelector;
+    private CardData ShootingTemplate => CurrentWeapon == null ? null
+        : BurstFire && CurrentWeapon.BurstShootingCard != null ? CurrentWeapon.BurstShootingCard : CurrentWeapon.ShootingCard;
+
+    public bool ToggleFireMode()
+    {
+        if (!HasFireSelector) return false;
+        BurstFire = !BurstFire;
+        ReplaceShootingCards(Hand);
+        ReplaceShootingCards(DrawPile);
+        ReplaceShootingCards(DiscardPile);
+        ReplaceShootingCards(ExhaustPile);
+        return true;
+    }
+
+    public static bool IsFireSelectorCard(CardData card)
+    {
+        if (card == null || card.ActiveEffects == null) return false;
+        foreach (var e in card.ActiveEffects)
+            if (e is ToggleFireModeEffect) return true;
+        return false;
+    }
+
+    // 쓰고 남은 조정간 카드를 모든 더미에서 치운다 (매 턴 새로 받는 카드라 쌓이지 않게)
+    public void RemoveFireSelectorCards()
+    {
+        foreach (var pile in new[] { Hand, DrawPile, DiscardPile, ExhaustPile })
+            pile.RemoveAll(IsFireSelectorCard);
+    }
+
     public bool FirstAmmoUseAvailable { get; private set; }
     public bool LastAmmoUseAvailable { get; private set; }
 
@@ -117,8 +150,8 @@ public class BattleState
     {
         if (template == null) return null;
         var reload = template.IsWeaponReloadCard ? ReloadTemplate() : null;
-        var card = template.IsWeaponShootingCard && CurrentWeapon?.ShootingCard != null
-            ? template.CreateWeaponVariant(CurrentWeapon.ShootingCard)
+        var card = template.IsWeaponShootingCard && ShootingTemplate != null
+            ? template.CreateWeaponVariant(ShootingTemplate)
             : reload != null ? template.CreateReloadVariant(reload)
             : UnityEngine.Object.Instantiate(template);
         _runtimeCards.Add(card);
@@ -134,6 +167,7 @@ public class BattleState
         if (CurrentWeapon == weapon) return false;
 
         CurrentWeapon = weapon;
+        BurstFire = false; // 총을 바꾸면 조정간은 단발로 돌아간다
         ReplaceShootingCards(Hand);
         ReplaceShootingCards(DrawPile);
         ReplaceShootingCards(DiscardPile);

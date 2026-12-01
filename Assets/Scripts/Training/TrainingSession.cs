@@ -12,15 +12,17 @@ public static class TrainingSession
 
     public static bool IsActive { get; private set; }
     public static EnemyEncounter Encounter { get; private set; }
+    public static WeaponData Weapon { get; private set; } // 들고 시작할 총기. null이면 기본 무기
     public static IReadOnlyList<CardData> Deck => s_deck;
     public static IReadOnlyList<string> Companions => s_companions;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => End();
 
-    public static void Begin(EnemyEncounter encounter, IEnumerable<CardData> deck, IEnumerable<string> companions)
+    public static void Begin(EnemyEncounter encounter, IEnumerable<CardData> deck, IEnumerable<string> companions, WeaponData weapon = null)
     {
         Encounter = encounter;
+        Weapon = weapon;
         s_deck.Clear();
         if (deck != null) s_deck.AddRange(deck);
         s_companions.Clear();
@@ -34,6 +36,7 @@ public static class TrainingSession
     {
         IsActive = false;
         Encounter = null;
+        Weapon = null;
         s_deck.Clear();
         s_companions.Clear();
     }

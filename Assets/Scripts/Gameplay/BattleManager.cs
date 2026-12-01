@@ -160,7 +160,10 @@ public class BattleManager : MonoBehaviour
         SetupEnemies(enemyDataList);
         _state.WeaponUpgradeLevel = PlayerRecord.GetWeaponUpgrade; // 무기고 강화는 장착(재장전) 전에 연결해야 시작 탄약에 반영된다
         _state.BaseReloadCard = _baseReloadCard;
-        _state.ChangePlayerWeapon(_defaultWeapon);
+        // 훈련장은 고른 총기를 들고 시작한다 (사용 횟수를 다 쓴 충전식 무기는 훈련에서도 기본 무기로 돌아간다)
+        if (TrainingSession.IsActive) WeaponCharges.Reset(); // 훈련은 매번 가득 찬 상태로
+        var startWeapon = TrainingSession.IsActive && TrainingSession.Weapon != null ? TrainingSession.Weapon : _defaultWeapon;
+        _state.ChangePlayerWeapon(startWeapon);
         SetupBattleDeck(masterDeck);
         SetupCompanionSkills();
         _state.Player.Statuses.NotifyBattleStart(_state, _state.Player);
@@ -266,6 +269,7 @@ public class BattleManager : MonoBehaviour
             _state.Player.StartTurnPassives(_state);
             if (!_isInBattle || _state.Player.IsDead) yield break;
             TakeOutCardtoHand();
+            GiveFireSelectorCard();
         }
         finally
         {
@@ -343,7 +347,7 @@ public class BattleManager : MonoBehaviour
             else if (card.IsEthereal)
             {
                 _state.Hand.RemoveAt(i);
-                _state.ExhaustPile.Add(card);
+                if (!BattleState.IsFireSelectorCard(card)) _state.ExhaustPile.Add(card);
             }
             else
             {
@@ -550,7 +554,8 @@ public class BattleManager : MonoBehaviour
             _state.CardsPlayedThisTurn++;
             // 파워 카드는 isExhaust 설정과 무관하게 항상 소멸 — 패시브가 영구 등록되므로
             // 덱 순환으로 다시 뽑혀 중복 사용되는 것을 시스템 차원에서 차단한다.
-            if (card.IsExhaust || card.Type == CardData.CardType.Power)
+            if (BattleState.IsFireSelectorCard(card)) { } // 조정간 카드는 매 턴 새로 받는다 — 어느 더미에도 남기지 않는다
+            else if (card.IsExhaust || card.Type == CardData.CardType.Power)
                 _state.ExhaustPile.Add(card);
             else
                 _state.DiscardPile.Add(card);
@@ -1107,8 +1112,31 @@ public class BattleManager : MonoBehaviour
     public bool ChangePlayerWeapon(WeaponData weapon)
     {
         if (_state == null || !_state.ChangePlayerWeapon(weapon)) return false;
+        // 턴 중에 조정간이 있는 총을 들면 그 턴에도 바로 전환할 수 있게 카드를 준다. 다른 총이면 남은 카드를 치운다
+        if (_state.Phase == BattlePhase.PlayerTurn && _isInBattle) GiveFireSelectorCard();
         NotifyHandChanged();
         OnWeaponChanged?.Invoke(weapon);
+        OnFireModeChanged?.Invoke();
+        return true;
+    }
+
+    // ── 조정간 (단발 / 연사). 든 총에 조정간이 있으면 매 턴 휘발성 전환 카드 한 장을 손패에 넣는다 ──
+    public event Action OnFireModeChanged;
+
+    private void GiveFireSelectorCard()
+    {
+        if (_state == null) return;
+        _state.RemoveFireSelectorCards();
+        var template = _state.HasFireSelector ? _state.CurrentWeapon.FireSelectorCard : null;
+        if (template != null) _state.Hand.Add(_state.CreateCard(template));
+        NotifyHandChanged();
+    }
+
+    public bool ToggleFireMode()
+    {
+        if (_state == null || !_state.ToggleFireMode()) return false;
+        NotifyHandChanged();
+        OnFireModeChanged?.Invoke();
         return true;
     }
 

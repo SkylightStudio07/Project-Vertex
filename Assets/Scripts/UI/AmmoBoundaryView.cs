@@ -38,6 +38,8 @@ public class AmmoBoundaryView : MonoBehaviour
         if (font == null) font = TMP_Settings.defaultFontAsset;
         _first = BuildChip("초탄", chipPosition);
         _last = BuildChip("막탄", chipPosition + new Vector2(chipSize.x + 4f, 0f));
+        // 조정간 스위치는 초탄 · 막탄 칩과 같은 자리를 쓴다 (조정간이 있는 무기는 초탄 · 막탄을 쓰지 않는다)
+        FireSelectorView.Create(_root, font, chipPosition, sortingOrder + 1);
     }
 
     private void Start()
