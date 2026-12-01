@@ -13,6 +13,7 @@ public enum EffectValueSource
     TriggerStatusPotency,
     TriggerStatusSecondaryPotency,
     ActualDamage,
+    Ammo, // 지금 남은 탄약 (카드 효과가 실행될 때는 그 카드의 탄약 비용을 이미 낸 뒤다). 에셋에 정수로 저장되므로 새 항목은 끝에
 }
 
 public enum EffectValueTarget { Source, CurrentTarget, PrimaryTarget }
@@ -46,6 +47,8 @@ public struct EffectValue
                 return flatBonus + Scale(triggerValue);
             case EffectValueSource.ActualDamage:
                 return flatBonus + Scale(context.ActualDamage);
+            case EffectValueSource.Ammo:
+                return flatBonus + Scale(context.State != null ? context.State.Ammo : 0);
         }
 
         ICombatant subject = target switch

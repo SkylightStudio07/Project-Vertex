@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1a1b2c3d4e54f67890123456789abcd, type: 3}
+  m_Name: TacticalShield
+  m_EditorClassIdentifier: Assembly-CSharp::StatusDefinition
+  statusId: TacticalShield
+  displayName: "\uC804\uC220\uBC29\uD328"
+  description: "\uD134 \uC885\uB8CC \uC2DC \uB0A8\uC740 \uD0C4\uC57D 1\uAC1C\uB2F9
+    \uBC29\uC5B4\uB3C4\uB97C \uC5BB\uC2B5\uB2C8\uB2E4."
+  icon: {fileID: 0}
+  disposition: 1
+  stackPolicy: 0
+  durationPolicy: 1
+  maxStacks: 0
+  dispellable: 1
+  behaviors:
+  - rid: 712137217451229466
+  references:
+    version: 2
+    RefIds:
+    - rid: 712137217451229466
+      type: {class: AmmoLeftBlockStatusBehavior, ns: , asm: Assembly-CSharp}
+      data: 

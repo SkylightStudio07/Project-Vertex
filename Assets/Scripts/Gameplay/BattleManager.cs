@@ -259,6 +259,7 @@ public class BattleManager : MonoBehaviour
         // PlayerTurnEnd에서 초기화하면 적이 공격하기 전에 블록이 사라져 무의미해진다.
         _state.PlayerLostHpThisTurn = false;
         _state.CardsPlayedThisTurn = 0;
+        _state.AmmoSpentThisTurn = 0;
         _state.Player.ResetBlockGainHistory();
         _state.Player.ResetBlock();
 

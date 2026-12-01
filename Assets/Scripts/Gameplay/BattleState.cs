@@ -104,6 +104,7 @@ public class BattleState
                        context.TriggeringPassive == null && Player != null && context.Source == Player;
         if (cardUse)
         {
+            AmmoSpentThisTurn += spent; // 미리보기 사본에서는 사본의 값만 오른다
             // 초탄·막탄은 그 판정을 쓰는 무기(WeaponData.UsesAmmoBoundary)에서만 성립한다
             bool boundary = CurrentWeapon != null && CurrentWeapon.UsesAmmoBoundary;
             bool first = boundary && spent > 0 && FirstAmmoUseAvailable;
@@ -252,6 +253,7 @@ public class BattleState
     public List<CompanionSkillSlot> CompanionSkills = new(); // 동행 동료 스킬 (지시 버튼)
     public bool PlayerLostHpThisTurn;
     public int CardsPlayedThisTurn; // 손으로 낸 카드 수 (한 턴 사용 제한: CardPlayLimitStatusBehavior)
+    public int AmmoSpentThisTurn;   // 이번 턴에 카드로 쓴 탄약 (화력전개: AmmoSpentThresholdEffectsStatusBehavior). 플레이어 턴 시작에 0
     public BattlePhase Phase;
 
     public List<CardData> Hand        = new();

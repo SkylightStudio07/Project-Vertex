@@ -134,3 +134,48 @@ public sealed class NextAmmoDiscountStatusBehavior : StatusBehavior
     }
     public override void OnTurnEnd(StatusInstance status, CardContext context, ICombatant owner) => status.RemoveAll();
 }
+
+// 화력전개 — 한 턴에 카드로 쓴 탄약이 threshold개에 닿으면 효과 발동 (턴마다 한 번).
+// 스택 = 효과 배수: 효과 쪽에서 TriggerStatusStacks로 읽는다 (같은 파워를 두 번 쓰면 두 배).
+// 탄약 비용을 내는 순간 발동하므로, 그 카드의 피해에도 바로 반영된다 (연사 한 번에 힘이 먼저 오른다).
+[Serializable]
+public sealed class AmmoSpentThresholdEffectsStatusBehavior : TriggeredEffectsStatusBehavior
+{
+    [UnityEngine.Min(1)] public int threshold = 3;
+
+    public override void OnAmmoSpent(StatusInstance status, CardContext context, int spent, bool first, bool firstConsumption, bool preview)
+    {
+        if (preview || context?.State == null || status.WasUsedThisTurn(this)) return;
+        if (context.State.AmmoSpentThisTurn < threshold) return;
+        status.MarkUsedThisTurn(this);
+        Execute(CardContext.CreatePassiveContext(context.State, context.State.Player, null, status, parent: context));
+    }
+}
+
+// 전술방패 — 턴 종료 시 남은 탄약 1개당 스택만큼 방어도를 얻는다
+[Serializable]
+public sealed class AmmoLeftBlockStatusBehavior : StatusBehavior
+{
+    public override void OnTurnEnd(StatusInstance status, CardContext context, ICombatant owner)
+    {
+        var state = context?.State;
+        if (state?.Player == null || owner != state.Player) return;
+        int amount = state.Ammo * status.Stacks;
+        if (amount > 0) state.Player.AddBlock(amount);
+    }
+}
+
+// 제압 — 이 상태가 걸린 대상은 공격에 맞을 때마다 스택만큼 피해를 더 받는다 (타격마다. 연사는 세 번 받는다).
+// 공격자가 없는 피해(화상 등 지속 피해)에는 붙지 않는다. 주인의 턴이 끝나면 사라진다 —
+// 플레이어 턴에 건 상태가 이어지는 적 턴 끝에 지워지므로 "이번 턴 동안"이 된다. 정의의 지속은 Permanent로 둘 것 (스택 = 수치).
+[Serializable]
+public sealed class IncomingHitBonusStatusBehavior : StatusBehavior
+{
+    public override DamageInfo ModifyIncomingDamage(StatusInstance status, DamageInfo info, BattleState state, bool preview)
+    {
+        if (info.Amount > 0 && info.Source != null) info.Amount += status.Stacks;
+        return info;
+    }
+
+    public override void OnTurnEnd(StatusInstance status, CardContext context, ICombatant owner) => status.RemoveAll();
+}

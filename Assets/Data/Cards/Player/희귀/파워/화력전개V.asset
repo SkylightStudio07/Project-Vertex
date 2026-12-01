@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fed94517fa0815409fca98833d909fb, type: 3}
+  m_Name: "\uD654\uB825\uC804\uAC1CV"
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardImage: {fileID: 0}
+  CardBackground: {fileID: 21300000, guid: 502d3d549eaa8524f86c10abb442105f, type: 3}
+  cardType: 2
+  cardRarity: 1
+  cardOwner: 0
+  isWeaponShootingCard: 0
+  isWeaponReloadCard: 0
+  cardDescription: "\uD55C \uD134\uC5D0 \uD0C4\uC57D\uC744 3\uAC1C \uC774\uC0C1 \uC0AC\uC6A9\uD558\uBA74
+    \uD798\uC744 {0.amount} \uC5BB\uC2B5\uB2C8\uB2E4. (\uD134\uB9C8\uB2E4 \uD55C
+    \uBC88)"
+  upgradedDescription: 
+  useMode: 0
+  playCondition:
+    rid: -2
+  isUpgraded: 0
+  normalState:
+    cardName: "\uD654\uB825\uC804\uAC1CV"
+    energyCost: 2
+    ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
+    effects:
+    - rid: 712137217451229475
+    isExhaust: 0
+    isEthereal: 0
+    isInnate: 0
+    isRetain: 0
+  upgradedState:
+    cardName: "\uD654\uB825\uC804\uAC1CV+"
+    energyCost: 1
+    ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
+    effects:
+    - rid: 712137217451229476
+    isExhaust: 0
+    isEthereal: 0
+    isInnate: 0
+    isRetain: 0
+  useAnimation: {fileID: 0}
+  useSFX: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 712137217451229475
+      type: {class: ApplyStatusEffect, ns: , asm: Assembly-CSharp}
+      data:
+        status: {fileID: 11400000, guid: 0a8fcc940f7ed034fbc68d8edc4b7486, type: 2}
+        operation: 0
+        amount: 1
+        scaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
+        potency: 0
+        secondaryPotency: 0
+        targets:
+          mode: 0
+        negative: 0
+        snapshotPotencyAsBlock: 0
+    - rid: 712137217451229476
+      type: {class: ApplyStatusEffect, ns: , asm: Assembly-CSharp}
+      data:
+        status: {fileID: 11400000, guid: 0a8fcc940f7ed034fbc68d8edc4b7486, type: 2}
+        operation: 0
+        amount: 1
+        scaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
+        potency: 0
+        secondaryPotency: 0
+        targets:
+          mode: 0
+        negative: 0
+        snapshotPotencyAsBlock: 0
