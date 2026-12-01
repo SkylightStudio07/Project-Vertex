@@ -175,8 +175,7 @@ public class RifleCardTests
         Assert.That(target.Hits, Is.All.EqualTo(hit.amount + bonus));
 
         // 공격자가 없는 피해(지속 피해)에는 붙지 않는다
-        var dot = new DamageInfo(3);
-        foreach (var passive in target.Passives) dot = passive.ModifyIncomingDamage(dot, _state);
+        var dot = DamageCalculator.ApplyIncoming(new DamageInfo(3), target.Passives, _state);
         Assert.That(dot.Amount, Is.EqualTo(3));
 
         // 대상의 턴이 끝나면 사라진다

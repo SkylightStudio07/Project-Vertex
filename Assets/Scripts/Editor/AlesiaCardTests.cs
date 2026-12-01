@@ -115,8 +115,7 @@ public class AlesiaCardTests
     private int Outgoing(int amount)
     {
         var info = new DamageInfo(amount, _enemy);
-        foreach (var p in _enemy.Passives) info = p.ModifyOutgoingDamage(info, _state);
-        return info.Amount;
+        return DamageCalculator.ApplyOutgoing(info, _enemy.Passives, _state).Amount;
     }
 
     [Test]

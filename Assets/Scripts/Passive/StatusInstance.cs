@@ -119,17 +119,17 @@ public sealed class StatusInstance : IPassiveLogic
         foreach (var behavior in Definition.Behaviors) behavior?.OnStatusGained(this, context, owner, gained, amount);
     }
 
-    public DamageInfo ModifyOutgoingDamage(DamageInfo info, BattleState state)
-        => ModifyOutgoing(info, state, false);
+    public DamageInfo ModifyOutgoingDamage(DamageInfo info, BattleState state, DamageModifierPhase phase)
+        => ModifyOutgoing(info, state, phase, false);
 
-    public DamageInfo PreviewOutgoingDamage(DamageInfo info, BattleState state)
-        => ModifyOutgoing(info, state, true);
+    public DamageInfo PreviewOutgoingDamage(DamageInfo info, BattleState state, DamageModifierPhase phase)
+        => ModifyOutgoing(info, state, phase, true);
 
-    public DamageInfo ModifyIncomingDamage(DamageInfo info, BattleState state)
-        => ModifyIncoming(info, state, false);
+    public DamageInfo ModifyIncomingDamage(DamageInfo info, BattleState state, DamageModifierPhase phase)
+        => ModifyIncoming(info, state, phase, false);
 
-    public DamageInfo PreviewIncomingDamage(DamageInfo info, BattleState state)
-        => ModifyIncoming(info, state, true);
+    public DamageInfo PreviewIncomingDamage(DamageInfo info, BattleState state, DamageModifierPhase phase)
+        => ModifyIncoming(info, state, phase, true);
 
     public int ModifyBlockGain(int amount, ICombatant owner)
     {
@@ -167,19 +167,20 @@ public sealed class StatusInstance : IPassiveLogic
         foreach (var behavior in Definition.Behaviors) behavior?.OnAfterDamageDealt(this, context, owner);
     }
 
-    private DamageInfo ModifyOutgoing(DamageInfo info, BattleState state, bool preview)
+    // 자기 단계의 규칙만 돈다 — 단계 순서는 DamageCalculator가 정한다
+    private DamageInfo ModifyOutgoing(DamageInfo info, BattleState state, DamageModifierPhase phase, bool preview)
     {
         if (Definition == null) return info;
         foreach (var behavior in Definition.Behaviors)
-            if (behavior != null) info = behavior.ModifyOutgoingDamage(this, info, state, preview);
+            if (behavior != null && behavior.DamagePhase == phase) info = behavior.ModifyOutgoingDamage(this, info, state, preview);
         return info;
     }
 
-    private DamageInfo ModifyIncoming(DamageInfo info, BattleState state, bool preview)
+    private DamageInfo ModifyIncoming(DamageInfo info, BattleState state, DamageModifierPhase phase, bool preview)
     {
         if (Definition == null) return info;
         foreach (var behavior in Definition.Behaviors)
-            if (behavior != null) info = behavior.ModifyIncomingDamage(this, info, state, preview);
+            if (behavior != null && behavior.DamagePhase == phase) info = behavior.ModifyIncomingDamage(this, info, state, preview);
         return info;
     }
 

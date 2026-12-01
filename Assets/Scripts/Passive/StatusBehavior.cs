@@ -23,6 +23,8 @@ public abstract class StatusBehavior
     public virtual void OnIncomingEnemyActionEnd(StatusInstance status, CardContext context, EnemyAction action) { }
     public virtual void OnDeath(StatusInstance status, CardContext context, ICombatant owner) { }
     public virtual void OnCardPlayed(StatusInstance status, CardContext context, ICombatant owner) { }
+    // 이 규칙의 피해 보정이 계산되는 단계. 더하는 규칙은 그대로 두고, 곱하거나 0 · 상한으로 만드는 규칙만 바꾼다
+    public virtual DamageModifierPhase DamagePhase => DamageModifierPhase.Add;
     public virtual DamageInfo ModifyOutgoingDamage(StatusInstance status, DamageInfo info, BattleState state, bool preview) => info;
     public virtual DamageInfo ModifyIncomingDamage(StatusInstance status, DamageInfo info, BattleState state, bool preview) => info;
     public virtual int ModifyBlockGain(StatusInstance status, int amount, ICombatant owner) => amount;
@@ -56,6 +58,8 @@ public sealed class BlockBreakInterruptStatusBehavior : StatusBehavior
 public enum DamageModifierSide { Outgoing, Incoming }
 // Cap: 피해를 constantAmount 이하로 제한 (알케미스트 '시야 차단' — 받는 피해 1). 에셋에 정수로 저장되므로 새 항목은 끝에
 public enum DamageModifierOperation { Add, Multiply, Nullify, Cap }
+// 피해 보정 단계. 상태를 얻은 순서와 상관없이 덧셈(힘 · 제압) → 곱셈(약화 · 취약) → 무효 · 상한(버퍼 · 무형) 순으로 계산한다
+public enum DamageModifierPhase { Add, Multiply, Final }
 public enum StatusMagnitudeSource { Constant, Stacks, Potency, SecondaryPotency }
 
 [Serializable]
@@ -111,6 +115,13 @@ public sealed class DamageModifierStatusBehavior : StatusBehavior
     public bool ammoAttacksOnly;
     public bool oncePerTurn;
     [Min(0)] public int consumeStacksOnApply;
+
+    public override DamageModifierPhase DamagePhase => operation switch
+    {
+        DamageModifierOperation.Add => DamageModifierPhase.Add,
+        DamageModifierOperation.Multiply => DamageModifierPhase.Multiply,
+        _ => DamageModifierPhase.Final,
+    };
 
     public override DamageInfo ModifyOutgoingDamage(StatusInstance status, DamageInfo info, BattleState state, bool preview)
         => side == DamageModifierSide.Outgoing ? Apply(status, info, preview) : info;
@@ -317,6 +328,9 @@ public sealed class AfterDamageDealtEffectsStatusBehavior : TriggeredEffectsStat
 [Serializable]
 public sealed class ProtectedByAlliesStatusBehavior : StatusBehavior
 {
+    // 피해를 0으로 만드는 규칙이라 마지막 단계에서 계산한다 (뒤에 붙는 덧셈이 되살리지 못하게)
+    public override DamageModifierPhase DamagePhase => DamageModifierPhase.Final;
+
     public override void OnBattleStart(StatusInstance status, CardContext context, ICombatant owner)
     {
         if (owner is EnemyInstance enemy && !EnemyTargeting.HasLivingAlly(enemy, context?.State)) status.RemoveAll();

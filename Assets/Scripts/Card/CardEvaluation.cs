@@ -85,13 +85,11 @@ public static class CardEvaluation
     {
         if (info.Source != null)
         {
-            foreach (var passive in info.Source.Passives)
-                info = passive.PreviewOutgoingDamage(info, context.State);
+            info = DamageCalculator.ApplyOutgoing(info, info.Source.Passives, context.State, preview: true);
             info = AmmoStatusEvents.ApplyDamageMultiplier(info, context);
         }
         if (target != null)
-            foreach (var passive in target.Passives)
-                info = passive.PreviewIncomingDamage(info, context.State);
+            info = DamageCalculator.ApplyIncoming(info, target.Passives, context.State, preview: true);
         return info;
     }
 

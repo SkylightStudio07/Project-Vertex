@@ -35,11 +35,9 @@ public class LifeDrainEffect : CardEffect
         var target = context.Target;
 
         var info = new DamageInfo(rawValue, state.Player, piercing);
-        foreach (var passive in state.Player.Passives)
-            info = passive.PreviewOutgoingDamage(info, state);
+        info = DamageCalculator.ApplyOutgoing(info, state.Player.Passives, state, preview: true);
         if (target != null)
-            foreach (var passive in target.Passives)
-                info = passive.PreviewIncomingDamage(info, state);
+            info = DamageCalculator.ApplyIncoming(info, target.Passives, state, preview: true);
         return info.Amount;
     }
 }
