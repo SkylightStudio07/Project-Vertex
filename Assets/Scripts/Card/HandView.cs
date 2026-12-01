@@ -3,6 +3,12 @@
 // description   : BattleManager.Hand 보고 그대로 CardView 인스턴스를 생성/갱신.
 //             씬에 하나만 존재하는 손패 컨테이너 오브젝트에 부착.
 // ============================================================
+// 업데이트 로그
+// ------------------------------------------------------------
+// 2026-12-01 | 배경민 | 재장전 완료 시 손패 설명 갱신 구독 추가.
+// 현재 BattleState의 OnAmmoReloaded를 구독하여 초탄·막탄 피해 보정이 재장전 직후 설명에 반영되도록 함.
+// 전투 교체와 OnDestroy에서 기존 상태·재장전 구독을 해제하여 이전 전투의 알림이 남지 않도록 함.
+// ============================================================
 
 using System.Collections;
 using System.Collections.Generic;
@@ -85,19 +91,23 @@ public class HandView : MonoBehaviour
         // 손패 선택 모드 진입/종료 시 대상 아닌 카드의 흐림 표시를 갱신한다
         HandCardSelector.OnSelectionModeChanged += Refresh;
         CardInteractionView.HoverChanged += ApplyHoverSpread;
-        BattleManager.Instance.OnBattleStarted += WatchPlayerStatuses;
-        WatchPlayerStatuses();
+        BattleManager.Instance.OnBattleStarted += WatchBattleState;
+        WatchBattleState();
         Refresh();
     }
 
     // 힘·죄와 벌·민첩 등 플레이어 상태가 바뀌면 손패 설명의 보정 수치(색 표시 포함)를 다시 그린다.
     private StatusContainer _watchedStatuses;
+    private BattleState _watchedBattleState;
 
-    private void WatchPlayerStatuses()
+    private void WatchBattleState()
     {
         if (_watchedStatuses != null) _watchedStatuses.OnChanged -= RefreshHandDescriptions;
-        _watchedStatuses = BattleManager.Instance?.State?.Player?.Statuses;
+        if (_watchedBattleState != null) _watchedBattleState.OnAmmoReloaded -= RefreshHandDescriptions;
+        _watchedBattleState = BattleManager.Instance?.State;
+        _watchedStatuses = _watchedBattleState?.Player?.Statuses;
         if (_watchedStatuses != null) _watchedStatuses.OnChanged += RefreshHandDescriptions;
+        if (_watchedBattleState != null) _watchedBattleState.OnAmmoReloaded += RefreshHandDescriptions;
     }
 
     private void RefreshHandDescriptions()
@@ -134,8 +144,9 @@ public class HandView : MonoBehaviour
         }
         HandCardSelector.OnSelectionModeChanged -= Refresh;
         CardInteractionView.HoverChanged -= ApplyHoverSpread;
-        if (BattleManager.Instance != null) BattleManager.Instance.OnBattleStarted -= WatchPlayerStatuses;
+        if (BattleManager.Instance != null) BattleManager.Instance.OnBattleStarted -= WatchBattleState;
         if (_watchedStatuses != null) _watchedStatuses.OnChanged -= RefreshHandDescriptions;
+        if (_watchedBattleState != null) _watchedBattleState.OnAmmoReloaded -= RefreshHandDescriptions;
 
         if (_drawInRoutine != null)
             StopCoroutine(_drawInRoutine);

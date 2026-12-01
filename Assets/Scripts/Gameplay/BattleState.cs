@@ -1,3 +1,16 @@
+// ============================================================
+// filename   : BattleState.cs
+// 작성자    : ParkYeongseo
+// 작성일    : 2026-05-28
+// description   : 전투 데이터와 무기·탄약 상태를 관리하는 클래스.
+// ============================================================
+// 업데이트 로그
+// ------------------------------------------------------------
+// 2026-12-01 | 배경민 | 재장전 완료 알림 추가.
+// ReloadAmmo에서 탄약·초탄·막탄 및 재장전 상태 효과 처리를 마친 뒤 OnAmmoReloaded를 발행.
+// 손패가 별도로 바뀌지 않는 재장전에서도 설명문이 갱신되도록 하며, 미리보기 복사본에서는 알림을 발행하지 않음.
+// ============================================================
+
 using System.Collections.Generic;
 
 public enum BattlePhase { PlayerTurn, EnemyTurn }
@@ -35,6 +48,7 @@ public class BattleState
     }
     public bool FirstAmmoUseAvailable { get; private set; }
     public bool LastAmmoUseAvailable { get; private set; }
+    public event System.Action OnAmmoReloaded;
 
     // 미리보기는 탄약 관련 값만 변경한다. 전투원·더미에는 쓰지 않는다.
     internal BattleState CopyForAmmoPreview()
@@ -104,7 +118,10 @@ public class BattleState
         FirstAmmoUseAvailable = true;
         LastAmmoUseAvailable = true;
         if (!_ammoPreview)
+        {
             AmmoStatusEvents.Visit(this, (status, behavior) => behavior.OnReload(status, new CardContext { State = this }));
+            OnAmmoReloaded?.Invoke();
+        }
         return true;
     }
     // 교체 전 카드도 실행 중인 Context에서 참조할 수 있어 전투 수명 동안 보존한다.
