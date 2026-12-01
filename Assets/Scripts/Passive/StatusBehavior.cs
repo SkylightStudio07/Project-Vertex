@@ -6,6 +6,9 @@ using UnityEngine;
 [Serializable]
 public abstract class StatusBehavior
 {
+    // 미리보기와 실제 사용이 공유하는 카드 변경 규칙. 생성 중에는 상태를 변경하지 않는다.
+    public virtual CardModifier CreateCardModifier(StatusInstance status, CardContext context) => null;
+    public virtual void OnCardModifierCommitted(StatusInstance status, CardContext context) { }
     public virtual void OnReload(StatusInstance status, CardContext context) { }
     public virtual void OnAmmoSpent(StatusInstance status, CardContext context, int spent, bool first, bool firstConsumption, bool preview) { }
     public virtual int CardDamageBonus(StatusInstance status, CardContext context) => 0;

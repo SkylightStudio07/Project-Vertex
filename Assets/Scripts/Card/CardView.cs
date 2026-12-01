@@ -75,7 +75,7 @@ public class CardView : MonoBehaviour
         BattleState battleState = BattleManager.Instance != null && BattleManager.Instance.IsInBattle
             ? BattleManager.Instance.State
             : null;
-        descriptionText.text = CardUpgradeHighlight.Describe(Data, battleState, target);
+        descriptionText.text = CardEvaluation.GetDescription(Data, battleState, target);
     }
 
     private static string GetTypeLabel(CardData.CardType type) => type switch

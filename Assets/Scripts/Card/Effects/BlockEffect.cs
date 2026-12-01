@@ -25,9 +25,9 @@ public class BlockEffect : CardEffect
     }
 
     // 표시용 보정 방어도 — 패시브의 방어도 보정 반영. 음수 보정으로 획득량이 0 미만이면 0으로 표시.
-    public override int GetDisplayValue(string fieldName, int rawValue, BattleState state, CardData card, EnemyInstance target = null)
+    public override int GetDisplayValue(string fieldName, int rawValue, CardContext context)
     {
-        if (fieldName != nameof(amount) || state?.Player == null || ignoreBlockModifiers) return rawValue;
-        return System.Math.Max(0, state.Player.PreviewBlockGain(rawValue));
+        if (fieldName != nameof(amount) || context?.State?.Player == null || ignoreBlockModifiers) return rawValue;
+        return System.Math.Max(0, context.State.Player.PreviewBlockGain(rawValue));
     }
 }

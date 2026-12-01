@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fed94517fa0815409fca98833d909fb, type: 3}
+  m_Name: "\uD38C\uD504 \uC561\uC158"
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardImage: {fileID: -3665716920279922390, guid: 9561382ed2bc7c8459abb71b5eb568bb, type: 3}
+  CardBackground: {fileID: 7423118656095115987, guid: c1d306c77e093274d847610618119cb8, type: 3}
+  cardType: 1
+  cardRarity: 0
+  cardOwner: 0
+  isWeaponShootingCard: 0
+  cardDescription: "\uC5D0\uB108\uC9C0\uB97C {0.amount} \uC5BB\uC2B5\uB2C8\uB2E4.
+    \uBB34\uAE30\uB97C \uC0F7\uAC74\uC73C\uB85C \uBCC0\uACBD\uD569\uB2C8\uB2E4."
+  useMode: 0
+  playCondition:
+    rid: -2
+  isUpgraded: 0
+  normalState:
+    cardName: "\uD38C\uD504 \uC561\uC158"
+    energyCost: 1
+    ammoCost: 0
+    effects:
+    - rid: 8123393804462718987
+    - rid: 8123393804462718988
+    isExhaust: 0
+    isEthereal: 0
+    isInnate: 0
+    isRetain: 0
+  upgradedState:
+    cardName: "\uD38C\uD504 \uC561\uC158+"
+    energyCost: 1
+    ammoCost: 0
+    effects:
+    - rid: 8123393804462718989
+    - rid: 8123393804462718990
+    isExhaust: 0
+    isEthereal: 0
+    isInnate: 0
+    isRetain: 0
+  useAnimation: {fileID: 0}
+  useSFX: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 8123393804462718987
+      type: {class: GainEnergyEffect, ns: , asm: Assembly-CSharp}
+      data:
+        amount: 2
+        scaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
+    - rid: 8123393804462718988
+      type: {class: ChangeWeaponEffect, ns: , asm: Assembly-CSharp}
+      data:
+        weapon: {fileID: 11400000, guid: 87f309502be049c19b0939554950124c, type: 2}
+    - rid: 8123393804462718989
+      type: {class: GainEnergyEffect, ns: , asm: Assembly-CSharp}
+      data:
+        amount: 3
+        scaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
+    - rid: 8123393804462718990
+      type: {class: ChangeWeaponEffect, ns: , asm: Assembly-CSharp}
+      data:
+        weapon: {fileID: 11400000, guid: 87f309502be049c19b0939554950124c, type: 2}

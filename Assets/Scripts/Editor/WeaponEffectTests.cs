@@ -242,7 +242,7 @@ public class WeaponEffectTests
         var preview = EffectRunner.Preview(effects, context);
         Assert.That(preview.TotalDamage, Is.EqualTo(expected));
         Assert.That(preview.HitCount, Is.EqualTo(1));
-        Assert.That(damage.GetDisplayValue("amount", 3, _state, context.Card), Is.EqualTo(expected));
+        Assert.That(damage.GetDisplayValue("amount", 3, context), Is.EqualTo(expected));
         Assert.That(_state.Ammo, Is.EqualTo(1));
         Assert.That(_state.FirstAmmoUseAvailable && _state.LastAmmoUseAvailable, Is.True);
         Assert.That(context.HasAmmoUsage, Is.False);
@@ -303,7 +303,7 @@ public class WeaponEffectTests
         var preview = context.CreateAmmoPreview();
         Assert.That(preview.AmmoSpent, Is.Zero);
         Assert.That(preview.IsFirstAmmoUse || preview.IsLastAmmoUse, Is.False);
-        Assert.That(BonusDamage().GetDisplayValue("amount", 3, _state, context.Card), Is.EqualTo(3));
+        Assert.That(BonusDamage().GetDisplayValue("amount", 3, context), Is.EqualTo(3));
         var go = new GameObject("Ammo payment test");
         _assets.Add(go);
         var battle = go.AddComponent<BattleManager>();

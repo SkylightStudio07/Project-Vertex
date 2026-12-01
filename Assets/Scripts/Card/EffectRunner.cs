@@ -53,6 +53,11 @@ public static class EffectRunner
         {
             switch (effect)
             {
+                case ClearBlockEffect clear:
+                    // Record the order without changing live combatants during preview.
+                    foreach (var target in clear.targets.Resolve(context))
+                        preview.MarkBlockCleared(target);
+                    break;
                 case ReloadAmmoEffect:
                     context.State?.ReloadAmmo(byCard: true);
                     break;
@@ -82,7 +87,7 @@ public static class EffectRunner
                             damage.environmentalDamage ? null : context.Source,
                             damage.piercing,
                             context.Card != null && context.Card.AmmoCost > 0);
-                        CollectDamagePreview(info, target, damage.hitCount, context, preview);
+                        CollectDamagePreview(info, target, damage.HitsFor(context, target), context, preview);
                     }
                     break;
                 case ApplyStatusEffect status when status.status != null:
@@ -103,14 +108,7 @@ public static class EffectRunner
     private static void CollectDamagePreview(DamageInfo info, ICombatant target, int hits,
         CardContext context, EffectPreview preview)
     {
-        if (info.Source != null)
-        {
-            foreach (var passive in info.Source.Passives)
-                info = passive.PreviewOutgoingDamage(info, context.State);
-            info = AmmoStatusEvents.ApplyDamageMultiplier(info, context);
-        }
-        foreach (var passive in target.Passives)
-            info = passive.PreviewIncomingDamage(info, context.State);
+        info = CardEvaluation.PreviewDamage(info, target, context);
         int damagePerHit = System.Math.Max(0, info.Amount);
         // 서로 다른 피해량을 합친 경우에는 평균값을 타격당 피해로 표시하지 않는다.
         if (!preview.HasDamage) preview.DamagePerHit = damagePerHit;
@@ -130,6 +128,15 @@ public sealed class EffectPreview
     public int? DamagePerHit;
     public int HitCount;
     public readonly List<StatusDefinition> Statuses = new();
+    // Damage before the first clear still has to pass through the original block.
+    private readonly Dictionary<ICombatant, (int normal, int piercing)> _damageBeforeBlockClear = new();
+
+    public void MarkBlockCleared(ICombatant target)
+    {
+        if (target == null || _damageBeforeBlockClear.ContainsKey(target)) return;
+        DamageByTarget.TryGetValue(target, out var before);
+        _damageBeforeBlockClear[target] = before;
+    }
 
     // 대상별 피해 (HP바 예상 피해 표시용). 관통 피해는 방어도를 무시하므로 따로 모은다.
     public readonly Dictionary<ICombatant, (int normal, int piercing)> DamageByTarget = new();
@@ -145,6 +152,9 @@ public sealed class EffectPreview
     public int GetHpLoss(ICombatant target, int block)
     {
         if (target == null || !DamageByTarget.TryGetValue(target, out var d)) return 0;
+        if (_damageBeforeBlockClear.TryGetValue(target, out var before))
+            return System.Math.Max(0, before.normal - System.Math.Max(0, block))
+                + (d.normal - before.normal) + d.piercing;
         return System.Math.Max(0, d.normal - System.Math.Max(0, block)) + d.piercing;
     }
 }

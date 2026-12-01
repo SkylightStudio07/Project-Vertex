@@ -517,14 +517,15 @@ public class BattleManager : MonoBehaviour
         if (card == null || _state == null || !_state.Hand.Contains(card)) return false;
         if (card.IsUnplayable) return false;   // 저주 등 사용 불가 카드 — 손패에는 남지만 플레이 불가
         // 적 지정 카드의 조건은 살아 있는 적 중 하나라도 만족하면 손에서 쓸 수 있게 보이고, 실제 사용은 고른 적 기준으로 다시 본다
-        if (card.UseMode != CardData.CardUseMode.SelectEnemy && !card.IsPlayConditionMet(_state)) return false;
+        if (card.GetUseMode(_state) != CardData.CardUseMode.SelectEnemy && !card.IsPlayConditionMet(_state)) return false;
         if (_state.Player != null && !_state.Player.Statuses.AllowsCardPlay(CreateCardPlayContext(card, null))) return false;
         if (!CanPayCardPlayCost(GetCardPlayCost(card))) return false;
 
-        if (card.UseMode == CardData.CardUseMode.SelectEnemy)
+        if (card.GetUseMode(_state) == CardData.CardUseMode.SelectEnemy)
         {
             foreach (var e in _state.Enemies)
-                if (!e.IsDead && (!card.HasPlayCondition || card.IsPlayConditionMet(_state, e))) return true;
+                if (CardEvaluation.IsValidEnemyTarget(e, _state)
+                    && (!card.HasPlayCondition || card.IsPlayConditionMet(_state, e))) return true;
             return false;
         }
 
@@ -534,14 +535,14 @@ public class BattleManager : MonoBehaviour
     public bool TryPlayCard(CardData card, EnemyInstance target)
     {
         if (!EvaluateCardPlayability(card)) return false;
-        if (card.UseMode == CardData.CardUseMode.SelectEnemy &&
-            (target == null || target.IsDead || !_state.Enemies.Contains(target)))
+        var ctx = CreateCardPlayContext(card, target);
+        var useMode = CardEvaluation.GetUseMode(ctx);
+        if (useMode == CardData.CardUseMode.SelectEnemy && !CardEvaluation.IsValidEnemyTarget(target, _state))
             return false;
-        if (card.UseMode == CardData.CardUseMode.SelectEnemy && !card.IsPlayConditionMet(_state, target)) return false;
+        if (useMode == CardData.CardUseMode.SelectEnemy && !card.IsPlayConditionMet(_state, target)) return false;
 
         var cost = GetCardPlayCost(card, target);
         if (!CanPayCardPlayCost(cost)) return false;
-        var ctx = CreateCardPlayContext(card, target);
 
         // 비용 차감·패 제거는 즉시 처리해 UI가 바로 반영되도록 한다.
         // 이펙트 실행만 코루틴으로 분리해, 연타처럼 히트 사이 딜레이가 필요한 경우를 지원한다.
@@ -559,6 +560,7 @@ public class BattleManager : MonoBehaviour
                 _state.ExhaustPile.Add(card);
             else
                 _state.DiscardPile.Add(card);
+            if (!_state.Player.IsDead) ctx.Modifiers.Commit(ctx);
             NotifyHandChanged();
         }
         finally
@@ -612,9 +614,9 @@ public class BattleManager : MonoBehaviour
     // 줄 서 있는 동안 대상이 쓰러졌으면 살아 있는 적으로 옮긴다. 살아 있는 적이 없으면 false
     private bool RetargetIfDead(PendingCard pending)
     {
-        if (pending.Card.UseMode != CardData.CardUseMode.SelectEnemy) return true;
-        if (pending.Context.Target != null && !pending.Context.Target.IsDead) return true;
-        var living = _state.Enemies.FirstOrDefault(e => e != null && !e.IsDead);
+        if (CardEvaluation.GetUseMode(pending.Context) != CardData.CardUseMode.SelectEnemy) return true;
+        if (CardEvaluation.IsValidEnemyTarget(pending.Context.Target, _state)) return true;
+        var living = _state.Enemies.FirstOrDefault(e => CardEvaluation.IsValidEnemyTarget(e, _state));
         if (living == null) return false;
         pending.Context.Target = living;
         return true;
@@ -760,15 +762,15 @@ public class BattleManager : MonoBehaviour
                 continue;
             }
 
-            EnemyInstance target = null;
-            if (card.UseMode == CardData.CardUseMode.SelectEnemy)
+            var ctx = CreateCardPlayContext(card, null);
+            if (CardEvaluation.GetUseMode(ctx) == CardData.CardUseMode.SelectEnemy)
             {
-                var living = _state.Enemies.Where(e => e != null && !e.IsDead).ToList();
+                var living = _state.Enemies.Where(e => CardEvaluation.IsValidEnemyTarget(e, _state)).ToList();
                 if (living.Count == 0) yield break;
-                target = living[_rnd.Next(living.Count)];
+                ctx.Target = living[_rnd.Next(living.Count)];
             }
 
-            var ctx = CreateCardPlayContext(card, target);
+            ctx.Modifiers.Commit(ctx);
             OnCardPlayed?.Invoke(card);
             OnCardMotionRequested?.Invoke(new CardMotionRequest(card));
             _state.Player.Statuses.NotifyCardPlayed(ctx, _state.Player);

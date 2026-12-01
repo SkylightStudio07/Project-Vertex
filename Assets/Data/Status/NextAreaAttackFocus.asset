@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1a1b2c3d4e54f67890123456789abcd, type: 3}
+  m_Name: NextAreaAttackFocus
+  m_EditorClassIdentifier: Assembly-CSharp::StatusDefinition
+  statusId: status.next_area_attack_focus
+  displayName: "\uC601\uAC70\uB9AC \uC0AC\uACA9"
+  description: "\uB2E4\uC74C \uAD11\uC5ED \uACF5\uACA9 \uCE74\uB4DC\uB97C \uB2E8\uC77C
+    \uB300\uC0C1 \uACF5\uACA9\uC73C\uB85C \uBC14\uAFB8\uACE0 \uD53C\uD574\uB97C 2\uBC30\uB85C
+    \uC801\uC6A9\uD569\uB2C8\uB2E4. \uC0AC\uC6A9 \uC2DC \uC18C\uBAA8\uB429\uB2C8\uB2E4."
+  icon: {fileID: 0}
+  disposition: 1
+  stackPolicy: 1
+  durationPolicy: 2
+  maxStacks: 1
+  dispellable: 1
+  behaviors:
+  - rid: 8123393804462718976
+  references:
+    version: 2
+    RefIds:
+    - rid: 8123393804462718976
+      type: {class: NextAreaAttackFocusStatusBehavior, ns: , asm: Assembly-CSharp}
+      data:
+        multiplier: 2

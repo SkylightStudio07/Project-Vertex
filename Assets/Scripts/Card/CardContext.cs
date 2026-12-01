@@ -29,6 +29,16 @@ public class CardContext
     public int ExecutionDepth;
     public int AmmoSpent { get; private set; }
     public int NextAmmoDamageBonus;
+    // 사용 시점의 공통 변경 결과. 상태가 소모돼도 실행 중에는 유지한다.
+    private CardModifierSet _modifiers;
+    public CardModifierSet Modifiers => _modifiers ??= CardModifierSet.Capture(this);
+    public IReadOnlyList<CardEffect> ModifierEffectsOverride;
+    public bool? CardUpgradedOverride;
+    public IReadOnlyList<CardEffect> EffectsForModifiers => ModifierEffectsOverride ?? Card?.ActiveEffects;
+    public int CardAmmoCost => Card == null ? 0 : CardUpgradedOverride.HasValue
+        ? Card.GetAmmoCost(CardUpgradedOverride.Value) : Card.AmmoCost;
+    public int CardEnergyCost => Card == null ? 0 : CardUpgradedOverride.HasValue
+        ? Card.GetEnergyCost(CardUpgradedOverride.Value) : Card.EnergyCost;
     public bool IsFirstAmmoUse { get; private set; }
     public bool IsLastAmmoUse { get; private set; }
     public bool HasAmmoUsage { get; private set; }
@@ -55,10 +65,11 @@ public class CardContext
     {
         var copy = (CardContext)MemberwiseClone();
         copy.State = State?.CopyForAmmoPreview();
+        copy._modifiers = _modifiers ?? CardModifierSet.Capture(this);
         if (copy.State?.Player == null || Card == null || HasAmmoUsage ||
             TriggeringPassive != null || Source != State.Player) return copy;
         var cost = State.Player.Statuses.ModifyCardPlayCost(
-            new CardPlayCost(Card.EnergyCost, Card.AmmoCost), this);
+            new CardPlayCost(CardEnergyCost, CardAmmoCost), this);
         if (cost.Ammo <= State.Ammo) copy.State.ConsumeAmmo(cost.Ammo, copy);
         return copy;
     }
