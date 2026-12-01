@@ -18,9 +18,11 @@ MonoBehaviour:
   cardRarity: 1
   cardOwner: 0
   isWeaponShootingCard: 0
+  isWeaponReloadCard: 0
   cardDescription: "\uB2E4\uC74C \uAD11\uC5ED \uACF5\uACA9 \uCE74\uB4DC\uB97C \uB2E8\uC77C
     \uB300\uC0C1 \uACF5\uACA9\uC73C\uB85C \uBC14\uAFB8\uACE0 \uD53C\uD574\uB97C 2\uBC30\uB85C
-    \uC801\uC6A9\uD569\uB2C8\uB2E4. \uC18C\uBA78."
+    \uC801\uC6A9\uD569\uB2C8\uB2E4."
+  upgradedDescription: 
   useMode: 0
   playCondition:
     rid: -2
@@ -29,6 +31,8 @@ MonoBehaviour:
     cardName: "\uC601\uAC70\uB9AC \uC0AC\uACA9"
     energyCost: 1
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
     - rid: 8123393804462718977
     isExhaust: 1
@@ -39,6 +43,8 @@ MonoBehaviour:
     cardName: "\uC601\uAC70\uB9AC \uC0AC\uACA9+"
     energyCost: 0
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
     - rid: 8123393804462718978
     isExhaust: 1
@@ -70,6 +76,7 @@ MonoBehaviour:
         targets:
           mode: 0
         negative: 0
+        snapshotPotencyAsBlock: 0
     - rid: 8123393804462718978
       type: {class: ApplyStatusEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -88,3 +95,4 @@ MonoBehaviour:
         targets:
           mode: 0
         negative: 0
+        snapshotPotencyAsBlock: 0

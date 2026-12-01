@@ -18,8 +18,10 @@ MonoBehaviour:
   cardRarity: 0
   cardOwner: 0
   isWeaponShootingCard: 0
+  isWeaponReloadCard: 0
   cardDescription: "{0.targets}\uC758 \uBC29\uC5B4\uB3C4\uB97C \uC81C\uAC70\uD558\uACE0,
-    {1.amount}\uC758 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \uC18C\uBA78."
+    {1.amount}\uC758 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
+  upgradedDescription: 
   useMode: 0
   playCondition:
     rid: -2
@@ -28,6 +30,8 @@ MonoBehaviour:
     cardName: "\uB3C4\uC5B4 \uBE0C\uB9AC\uCE6D"
     energyCost: 0
     ammoCost: 1
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
     - rid: 8123393804462718979
     - rid: 8123393804462718980
@@ -39,6 +43,8 @@ MonoBehaviour:
     cardName: "\uB3C4\uC5B4 \uBE0C\uB9AC\uCE6D+"
     energyCost: 0
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
     - rid: 8123393804462718981
     - rid: 8123393804462718982

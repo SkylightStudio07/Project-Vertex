@@ -52,7 +52,7 @@ public class WeaponEffectTests
             Assert.That(pile[0].IsRetain, Is.True);
             Assert.That(pile[0].IsWeaponShootingCard, Is.True);
             Assert.That(pile[0].ActiveEffects[0], Is.Not.SameAs(variant.UpgradedEffects[0]));
-            Assert.That(pile[0].GetFullDescription(), Is.EqualTo("Damage 30"));
+            Assert.That(pile[0].GetFullDescription(), Is.EqualTo("Damage 30 보존.")); // 보존 키워드는 상태 플래그로 자동 표기된다
         }
         Assert.That(_state.Hand[0], Is.Not.SameAs(_state.DrawPile[0]));
         Assert.That(_state.Hand[1], Is.SameAs(unaffected));
