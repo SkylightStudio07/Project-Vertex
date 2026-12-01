@@ -7,12 +7,12 @@ using UnityEngine.UI;
 // 무기 강화는 파츠(WeaponUpgrades, 마지막 단계는 무기고 시설 Lv.2), 기본 카드 강화는 탈린 + 파츠(CardUpgrades).
 public class ArmoryEquipmentView : MonoBehaviour
 {
+    // 무기 칸. 씬에는 칸(UI)만 놓여 있고, 무기는 카탈로그에서 "로비 표시"가 켜진 것을 순서대로 채운다.
+    // 그림은 무기 에셋의 로비 그림을 쓴다 (목록 칸 = 밝은 그림, 가운데 판 = 먹색 그림)
     [System.Serializable]
     public class WeaponSlot
     {
-        public WeaponData weapon;
-        public Sprite art;          // 목록 칸 (먹색 칸 위 — 밝은 판)
-        public Sprite detailArt;    // 가운데 회백 판 (먹색 판). 비우면 art
+        [System.NonSerialized] public WeaponData weapon;
         public Button button;
         public Image frame;
         public Image thumb;
@@ -80,6 +80,9 @@ public class ArmoryEquipmentView : MonoBehaviour
 
     private void Awake()
     {
+        var weapons = WeaponCatalog.ForLobby();
+        for (int i = 0; i < slots.Count; i++) slots[i].weapon = i < weapons.Count ? weapons[i] : null;
+        if (weapons.Count > slots.Count) Debug.LogWarning($"[무기고] 로비에 표시할 무기가 {weapons.Count}개인데 칸이 {slots.Count}개입니다. 넘치는 무기는 나오지 않습니다.");
         foreach (var s in slots)
         {
             var slot = s;
@@ -131,8 +134,8 @@ public class ArmoryEquipmentView : MonoBehaviour
             bool on = s == _selected;
             s.frame.sprite = on ? slotSelected : slotNormal;
             s.nameText.text = s.weapon.WeaponName;
-            s.thumb.sprite = s.art;
-            s.thumb.enabled = s.art != null;
+            s.thumb.sprite = s.weapon.LobbyArtLight;
+            s.thumb.enabled = s.thumb.sprite != null;
             s.thumb.color = on ? Color.white : new Color(1f, 1f, 1f, 0.6f);
             if (s.check != null) s.check.SetActive(on);
         }
@@ -145,7 +148,7 @@ public class ArmoryEquipmentView : MonoBehaviour
 
         weaponTitle.text = w.WeaponName;
         levelBadge.text = $"Lv.{level + 1}";
-        weaponArt.sprite = _selected.detailArt != null ? _selected.detailArt : _selected.art;
+        weaponArt.sprite = w.LobbyArtDark != null ? w.LobbyArtDark : w.LobbyArtLight;
         weaponArt.enabled = weaponArt.sprite != null;
 
         // 수치: 탄창 / 사격 보너스 / 강화 단계 (다음 단계 값은 청록)

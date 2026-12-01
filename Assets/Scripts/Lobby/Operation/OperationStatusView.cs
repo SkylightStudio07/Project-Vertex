@@ -22,7 +22,6 @@ public class OperationStatusView : MonoBehaviour
     private const float W = 1920f, H = 1080f;
 
     [Header("데이터")]
-    [SerializeField] private Sprite weaponArt;
     [SerializeField] private ActData firstAct;
     [SerializeField] private LobbyKeeperData keeper;
     [SerializeField] private Sprite keeperArt;
@@ -119,9 +118,9 @@ public class OperationStatusView : MonoBehaviour
 
     private void RefreshWeapon()
     {
-        _weaponImage.sprite = weaponArt;
-        _weaponImage.enabled = weaponArt != null;
         var weapon = RunLoadout.Weapon; // 런 무기. 고른 무기가 없으면 카탈로그 기본 무기
+        _weaponImage.sprite = weapon != null ? weapon.LobbyArtLight : null;
+        _weaponImage.enabled = _weaponImage.sprite != null;
         if (weapon == null) return;
         int level = WeaponUpgrades.GetLevel(weapon);
         _weaponName.text = weapon.WeaponName;

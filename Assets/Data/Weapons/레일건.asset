@@ -18,7 +18,25 @@ MonoBehaviour:
   reloadCard: {fileID: 0}
   reloadAmount: 0
   shotLimit: 3
+  burstShootingCard: {fileID: 0}
+  fireSelectorCard: {fileID: 0}
   usesAmmoBoundary: 0
+  impact:
+    hitClip: {fileID: 8300000, guid: 2d3649bc02aa4359a88911cdac9635fd, type: 3}
+    hitMetalClip: {fileID: 0}
+    impactCount: 1
+    impactScale: 1
+    spread: 0.05
+    impactKind: RailgunPierce
+    sequence: 1
+    beamKind: Railgun
+  showInTraining: 1
+  showInLobby: 1
+  lobbyArtLight: {fileID: 21300000, guid: 34e03e4f744fcf54c9393fc862593dfb, type: 3}
+  lobbyArtDark: {fileID: 21300000, guid: e7f70a2b2575bd04c9a077a939ba9ecb, type: 3}
+  blueprintSpec: "COIL 12-STAGE   \xB7   CELL 4\nCHARGE 1.8 s"
+  blueprintLength: 984 mm
+  blueprintHeight: 262 mm
   upgradeType: 0
   upgradeValues: 
   upgradeCosts: 

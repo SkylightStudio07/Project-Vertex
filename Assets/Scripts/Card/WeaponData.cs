@@ -9,8 +9,32 @@ public enum WeaponUpgradeType
     ShotDamage, // 탄약을 쓰는 공격의 타격마다 피해 증가
 }
 
-// 전투 무기의 정적 정의. 로비 시작 덱(StartingWeaponData)과는 별개다.
-// 에셋을 Assets/Data/Weapons에 만들면 WeaponCatalog에 자동으로 등록된다.
+// 이 총으로 쏜 직후의 피해에 쓰는 탄착 연출 (BattleImpactFx). 기본값 그대로면 공용 연출이다
+[System.Serializable]
+public class WeaponImpact
+{
+    [Tooltip("탄착음. 비우면 공용 탄착음")]
+    public AudioClip hitClip;
+    [Tooltip("기계 · 중장갑에 맞았을 때. 비우면 hitClip")]
+    public AudioClip hitMetalClip;
+    [Tooltip("탄착 그림 개수. 산탄은 여러 개를 흩뿌린다")]
+    [Min(1)] public int impactCount = 1;
+    [Tooltip("탄착 그림 크기 배율")]
+    public float impactScale = 1f;
+    [Tooltip("흩어지는 범위 (적 그림 크기 대비)")]
+    public float spread = 0.12f;
+    [Tooltip("Resources/BattleFx/HitImpact/<이름>. 비우면 적 속성에 따른 기본 그림")]
+    public string impactKind;
+    [Tooltip("impactKind의 낱장을 무작위 한 장이 아니라 이름 순서대로 이어 재생한다 (관통 폭발)")]
+    public bool sequence;
+    [Tooltip("Resources/BattleFx/Beam/<이름>. 채우면 사격 순간 총구에서 화면 끝까지 빔을 긋는다")]
+    public string beamKind;
+}
+
+// 무기 하나의 모든 것: 전투 규칙 · 카드 · 탄착 연출 · 로비 표시 · 무기고 강화.
+// 에셋을 Assets/Data/Weapons에 만들면 WeaponCatalog에 자동으로 등록된다. 인스펙터 맨 위에 아직 채워야 할 것이 나온다.
+// 캐릭터 그림(대기 · 공격)만 캐릭터 쪽(PlayerCharData.weaponVisuals)에 둔다 — 캐릭터마다 다른 그림이기 때문이다.
+// 로비 시작 덱(StartingWeaponData)과는 별개다.
 [CreateAssetMenu(fileName = "NewWeapon", menuName = "Game Asset/Weapon")]
 public class WeaponData : ScriptableObject
 {
@@ -43,9 +67,26 @@ public class WeaponData : ScriptableObject
     [Tooltip("켜면 재장전 후 처음 탄약을 쓰는 카드(초탄)와 탄창을 비우는 카드(막탄) 판정이 이 무기에 적용됩니다.")]
     [SerializeField] private bool usesAmmoBoundary;
 
+    [Header("탄착 (전투 연출)")]
+    [SerializeField] private WeaponImpact impact = new();
+
     [Header("노출")]
     [Tooltip("훈련장 무기 선택에 나온다")]
     [SerializeField] private bool showInTraining = true;
+    [Tooltip("무기고 · 출정 준비의 무기 칸에 나온다. 칸은 카탈로그 순서대로 채운다. 켜려면 아래 로비 그림 두 장이 있어야 한다")]
+    [SerializeField] private bool showInLobby;
+
+    [Header("로비 표시 (무기고 · 출정 준비 · 작전 현황)")]
+    [Tooltip("먹색 바탕 위에 놓는 밝은 그림 (무기고 목록 칸 · 작전 현황)")]
+    [SerializeField] private Sprite lobbyArtLight;
+    [Tooltip("회백 바탕 위에 놓는 먹색 그림 (무기고 가운데 판 · 출정 준비)")]
+    [SerializeField] private Sprite lobbyArtDark;
+    [Tooltip("출정 준비 도면 주석 (예: CAL .357 MAG  ·  CYL 6)")]
+    [SerializeField, TextArea(2, 3)] private string blueprintSpec;
+    [Tooltip("도면 가로 치수 (예: 318 mm)")]
+    [SerializeField] private string blueprintLength;
+    [Tooltip("도면 세로 치수")]
+    [SerializeField] private string blueprintHeight;
 
     [Header("무기고 강화")]
     [SerializeField] private WeaponUpgradeType upgradeType;
@@ -65,6 +106,13 @@ public class WeaponData : ScriptableObject
     public CardData FireSelectorCard => fireSelectorCard;
     public bool HasFireSelector => burstShootingCard != null;
     public bool ShowInTraining => showInTraining;
+    public bool ShowInLobby => showInLobby;
+    public WeaponImpact Impact => impact;
+    public Sprite LobbyArtLight => lobbyArtLight;
+    public Sprite LobbyArtDark => lobbyArtDark;
+    public string BlueprintSpec => blueprintSpec;
+    public string BlueprintLength => blueprintLength;
+    public string BlueprintHeight => blueprintHeight;
 
     public WeaponUpgradeType UpgradeType => upgradeType;
     public int MaxUpgradeLevel => upgradeType == WeaponUpgradeType.None || upgradeValues == null ? 0 : upgradeValues.Length;

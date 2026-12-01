@@ -8,25 +8,21 @@ using UnityEngine.UI;
 // 선택 무기는 런 무기(RunLoadout)를 읽는다. 고르는 기능은 아직 없어 카탈로그 기본 무기(권총)다. 다른 무기는 아티팩트 해금 표시만.
 public class LoadoutView : MonoBehaviour
 {
+    // 무기 칸. 씬에는 칸(UI)만 놓여 있고, 무기는 카탈로그에서 "로비 표시"가 켜진 것을 순서대로 채운다.
+    // 그림 · 도면 주석 · 치수는 무기 에셋에 있다 (WeaponData > 로비 표시)
     [System.Serializable]
     public class Slot
     {
-        public WeaponData weapon;
-        public Sprite art;
+        [System.NonSerialized] public WeaponData weapon;
         public Image frame;
         public Image artImage;
         public TextMeshProUGUI nameText;
         public GameObject lockIcon;
         public GameObject costRoot;
         public TextMeshProUGUI costText;
-        [Tooltip("큰 무기 그림 옆 도면 주석 (예: CAL .357 MAG  /  CYL 6)")]
-        public string spec;
-        public string length;   // 도면 가로 치수 (예: 318 mm)
-        public string height;   // 도면 세로 치수
     }
 
     [Header("무기")]
-    [SerializeField] private Sprite selectedArt;
     [SerializeField] private Image heroArt;
     [SerializeField] private TextMeshProUGUI weaponName;
     [SerializeField] private TextMeshProUGUI weaponSubtitle;
@@ -64,11 +60,24 @@ public class LoadoutView : MonoBehaviour
     private void Awake()
     {
         rowTemplate.gameObject.SetActive(false);
+        AssignSlots();
         if (armoryLink != null) armoryLink.onClick.AddListener(() =>
         {
             if (closeButton != null) closeButton.onClick.Invoke();
             if (armoryMenuButton != null && armoryMenuButton.interactable) armoryMenuButton.onClick.Invoke();
         });
+    }
+
+    private bool _slotsAssigned;
+
+    // 칸에 무기를 채운다 (카탈로그 순서). 꺼진 채로 Refresh가 먼저 불려도 되도록 한 번만 한다
+    private void AssignSlots()
+    {
+        if (_slotsAssigned) return;
+        _slotsAssigned = true;
+        var weapons = WeaponCatalog.ForLobby();
+        for (int i = 0; i < slots.Count; i++) slots[i].weapon = i < weapons.Count ? weapons[i] : null;
+        if (weapons.Count > slots.Count) Debug.LogWarning($"[출정 준비] 로비에 표시할 무기가 {weapons.Count}개인데 칸이 {slots.Count}개입니다. 넘치는 무기는 나오지 않습니다.");
     }
 
     private void OnEnable()
@@ -91,9 +100,10 @@ public class LoadoutView : MonoBehaviour
 
     private void RefreshWeapon()
     {
+        AssignSlots();
         var w = RunLoadout.Weapon;
-        heroArt.sprite = selectedArt;
-        heroArt.enabled = selectedArt != null;
+        heroArt.sprite = w != null ? w.LobbyArtDark : null;
+        heroArt.enabled = heroArt.sprite != null;
         if (w != null)
         {
             int level = WeaponUpgrades.GetLevel(w);
@@ -105,9 +115,8 @@ public class LoadoutView : MonoBehaviour
             upgradeValue.text = w.MaxUpgradeLevel > 0 ? $"{level} / {w.MaxUpgradeLevel}" : "—";
         }
 
-        var sel = slots.Find(x => x.weapon != null && x.weapon == w);
-        if (specText != null) specText.text = sel != null ? sel.spec : "";
-        PlaceDimensions(sel);
+        if (specText != null) specText.text = w != null ? w.BlueprintSpec : "";
+        PlaceDimensions(w);
 
         foreach (var s in slots)
         {
@@ -116,7 +125,7 @@ public class LoadoutView : MonoBehaviour
             bool locked = !empty && !selected;
             s.frame.sprite = empty ? slotEmpty : selected ? slotSelected : locked ? slotLocked : slotNormal;
             s.artImage.gameObject.SetActive(!empty);
-            if (!empty) { s.artImage.sprite = s.art; s.artImage.color = locked ? new Color(1f, 1f, 1f, 0.55f) : Color.white; }
+            if (!empty) { s.artImage.sprite = s.weapon.LobbyArtDark; s.artImage.color = locked ? new Color(1f, 1f, 1f, 0.55f) : Color.white; }
             if (s.nameText != null)
             {
                 s.nameText.gameObject.SetActive(!empty);
@@ -131,7 +140,7 @@ public class LoadoutView : MonoBehaviour
     }
 
     // 비율을 지킨 채 그려진 그림의 실제 사각형에 치수선을 붙인다
-    private void PlaceDimensions(Slot sel)
+    private void PlaceDimensions(WeaponData weapon)
     {
         if (dimBottom == null || dimLeft == null || heroArt.sprite == null) return;
         var box = heroArt.rectTransform;
@@ -143,8 +152,8 @@ public class LoadoutView : MonoBehaviour
         dimBottom.sizeDelta = new Vector2(w, dimBottom.sizeDelta.y);
         dimLeft.anchoredPosition = new Vector2(c.x - w / 2f - dimGap, c.y - h / 2f);
         dimLeft.sizeDelta = new Vector2(dimLeft.sizeDelta.x, h);
-        if (dimBottomLabel != null) dimBottomLabel.text = sel != null ? sel.length : "";
-        if (dimLeftLabel != null) dimLeftLabel.text = sel != null ? sel.height : "";
+        if (dimBottomLabel != null) dimBottomLabel.text = weapon != null ? weapon.BlueprintLength : "";
+        if (dimLeftLabel != null) dimLeftLabel.text = weapon != null ? weapon.BlueprintHeight : "";
     }
 
     // 지금 덱(DeckManager)을 카드별로 묶어 한 줄씩. 무기고에서 강화한 카드는 청록 + 표식

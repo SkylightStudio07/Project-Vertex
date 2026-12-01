@@ -15,7 +15,28 @@ MonoBehaviour:
   weaponName: "\uC800\uACA9\uCD1D"
   shootingCard: {fileID: 11400000, guid: aa100c747d2e7984f8dfe739f9db1e31, type: 2}
   maxAmmo: 1
+  reloadCard: {fileID: 0}
+  reloadAmount: 0
+  shotLimit: 0
+  burstShootingCard: {fileID: 0}
+  fireSelectorCard: {fileID: 0}
   usesAmmoBoundary: 0
+  impact:
+    hitClip: {fileID: 8300000, guid: 59a4c3443209aff48bbf9a9a25d2ebd5, type: 3}
+    hitMetalClip: {fileID: 8300000, guid: 9f275ecbe140584499f5960df79ba348, type: 3}
+    impactCount: 1
+    impactScale: 1.45
+    spread: 0.06
+    impactKind: 
+    sequence: 0
+    beamKind: 
+  showInTraining: 1
+  showInLobby: 1
+  lobbyArtLight: {fileID: 21300000, guid: 5ccdbdb667e161f448a07bf7ca52320d, type: 3}
+  lobbyArtDark: {fileID: 21300000, guid: b1b6107ac8a22bd47b259879f0c158de, type: 3}
+  blueprintSpec: "CAL 7.62\xD751   \xB7   MAG 5\nBOLT ACTION"
+  blueprintLength: 1120 mm
+  blueprintHeight: 238 mm
   upgradeType: 2
   upgradeValues: 0300000006000000
   upgradeCosts: 0a00000014000000

@@ -18,7 +18,25 @@ MonoBehaviour:
   reloadCard: {fileID: 11400000, guid: 442eb47b6a944c6e9f13d40758937943, type: 2}
   reloadAmount: 0
   shotLimit: 0
+  burstShootingCard: {fileID: 0}
+  fireSelectorCard: {fileID: 0}
   usesAmmoBoundary: 1
+  impact:
+    hitClip: {fileID: 0}
+    hitMetalClip: {fileID: 0}
+    impactCount: 1
+    impactScale: 1
+    spread: 0.12
+    impactKind: 
+    sequence: 0
+    beamKind: 
+  showInTraining: 1
+  showInLobby: 1
+  lobbyArtLight: {fileID: 21300000, guid: fa933edadfb21494ba9d383e096cef0a, type: 3}
+  lobbyArtDark: {fileID: 21300000, guid: 9d08232199b2b824f87aad77a546d03a, type: 3}
+  blueprintSpec: "CAL .357 MAG   \xB7   CYL 6\nSINGLE / DOUBLE ACTION"
+  blueprintLength: 318 mm
+  blueprintHeight: 164 mm
   upgradeType: 1
   upgradeValues: 0100000002000000
   upgradeCosts: 0a00000014000000

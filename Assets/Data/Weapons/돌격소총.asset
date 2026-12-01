@@ -21,6 +21,22 @@ MonoBehaviour:
   burstShootingCard: {fileID: 11400000, guid: fa1ecbba2e5762e4b8efae5b755dd566, type: 2}
   fireSelectorCard: {fileID: 11400000, guid: a7b9cb1de1c97bf47b057e4e31e19afa, type: 2}
   usesAmmoBoundary: 0
+  impact:
+    hitClip: {fileID: 0}
+    hitMetalClip: {fileID: 0}
+    impactCount: 1
+    impactScale: 1
+    spread: 0.12
+    impactKind: 
+    sequence: 0
+    beamKind: 
+  showInTraining: 1
+  showInLobby: 0
+  lobbyArtLight: {fileID: 0}
+  lobbyArtDark: {fileID: 0}
+  blueprintSpec: 
+  blueprintLength: 
+  blueprintHeight: 
   upgradeType: 0
   upgradeValues: 
   upgradeCosts: 

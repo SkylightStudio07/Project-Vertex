@@ -76,32 +76,9 @@ public partial class BattleImpactFx : MonoBehaviour
     [SerializeField] private float fleshImpactSize = 430f;
     [SerializeField] private float blockImpactSize = 260f;
     [SerializeField] private float impactDuration = 0.18f;
-    [Header("무기별 탄착 (사격 직후의 피해에만 적용)")]
-    [SerializeField] private List<WeaponImpact> weaponImpacts = new();
+    [Header("무기별 탄착 (사격 직후의 피해에만 적용). 설정은 무기 에셋에 있다: WeaponData > 탄착")]
     [Tooltip("사격 뒤 이 시간(실제 시간, 초) 안에 들어온 피해를 그 총에 맞은 것으로 본다")]
     [SerializeField] private float shotWindow = 0.6f;
-
-    [System.Serializable]
-    public class WeaponImpact
-    {
-        public WeaponData weapon;
-        [Tooltip("탄착음. 비우면 공용 탄착음")]
-        public AudioClip hitClip;
-        [Tooltip("기계 · 중장갑에 맞았을 때. 비우면 hitClip")]
-        public AudioClip hitMetalClip;
-        [Tooltip("탄착 그림 개수. 산탄은 여러 개를 흩뿌린다")]
-        [Min(1)] public int impactCount = 1;
-        [Tooltip("탄착 그림 크기 배율")]
-        public float impactScale = 1f;
-        [Tooltip("흩어지는 범위 (적 그림 크기 대비)")]
-        public float spread = 0.12f;
-        [Tooltip("Resources/BattleFx/HitImpact/<이름>. 비우면 적 속성에 따른 기본 그림")]
-        public string impactKind;
-        [Tooltip("impactKind의 낱장을 무작위 한 장이 아니라 이름 순서대로 이어 재생한다 (관통 폭발)")]
-        public bool sequence;
-        [Tooltip("Resources/BattleFx/Beam/<이름>. 채우면 사격 순간 총구에서 화면 끝까지 빔을 긋는다")]
-        public string beamKind;
-    }
 
     private readonly Dictionary<string, Sprite[]> _impactSprites = new();
     // 탄착 그림이 있으면 예전 범용 피격 파티클 대신 이쪽이 그린다 (EnemyView가 확인)
@@ -246,15 +223,13 @@ public partial class BattleImpactFx : MonoBehaviour
         else Play(killed ? (killClip != null ? killClip : heavyHitClip) : big && heavyHitClip != null ? heavyHitClip : HitClipFor(enemy));
     }
 
-    // 방금 쏜 총의 탄착 설정. 사격 직후가 아니거나 등록이 없으면 null (근접 · 상태이상 피해는 공용 연출)
+    // 방금 쏜 총의 탄착 설정 (WeaponData.Impact). 사격 직후가 아니면 null (근접 · 상태이상 피해는 공용 연출).
+    // 설정을 건드리지 않은 총은 기본값이라 공용 연출과 똑같이 나온다
     private WeaponImpact ShotImpact()
     {
-        if (weaponImpacts == null || weaponImpacts.Count == 0) return null;
         if (Time.unscaledTime - MuzzleFlashOverlay.LastShotTime > shotWindow) return null;
         var weapon = _battle != null && _battle.State != null ? _battle.State.CurrentWeapon : null;
-        if (weapon == null) return null;
-        foreach (var w in weaponImpacts) if (w != null && w.weapon == weapon) return w;
-        return null;
+        return weapon != null ? weapon.Impact : null;
     }
 
     private static AudioClip ShotClipFor(WeaponImpact shot, EnemyInstance enemy)

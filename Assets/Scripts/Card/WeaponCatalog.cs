@@ -40,6 +40,15 @@ public class WeaponCatalog : ScriptableObject
         return list;
     }
 
+    // 무기고 · 출정 준비의 무기 칸에 나오는 무기 (WeaponData.ShowInLobby). 칸은 이 순서대로 채운다
+    public static List<WeaponData> ForLobby()
+    {
+        var list = new List<WeaponData>();
+        foreach (var weapon in All)
+            if (weapon != null && weapon.ShowInLobby) list.Add(weapon);
+        return list;
+    }
+
     public static bool Contains(WeaponData weapon)
     {
         if (weapon == null) return false;

@@ -10,15 +10,33 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1349952706e94ca2a9682f12b6b50531, type: 3}
-  m_Name: "산탄총"
+  m_Name: "\uC0B0\uD0C4\uCD1D"
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  weaponName: "산탄총"
+  weaponName: "\uC0B0\uD0C4\uCD1D"
   shootingCard: {fileID: 11400000, guid: cbd9cf5754144c9da9644fd580f77161, type: 2}
   maxAmmo: 2
   reloadCard: {fileID: 11400000, guid: 9c5792dbc1fe449a9d7c52ebf15a04c0, type: 2}
   reloadAmount: 1
   shotLimit: 0
+  burstShootingCard: {fileID: 0}
+  fireSelectorCard: {fileID: 0}
   usesAmmoBoundary: 0
+  impact:
+    hitClip: {fileID: 8300000, guid: 30ff42c07bbf5a146b173e7ef8411cd7, type: 3}
+    hitMetalClip: {fileID: 8300000, guid: 4b6f7a82a1056464eb34b02d1cfc90a5, type: 3}
+    impactCount: 5
+    impactScale: 0.55
+    spread: 0.26
+    impactKind: 
+    sequence: 0
+    beamKind: 
+  showInTraining: 1
+  showInLobby: 0
+  lobbyArtLight: {fileID: 0}
+  lobbyArtDark: {fileID: 0}
+  blueprintSpec: 
+  blueprintLength: 
+  blueprintHeight: 
   upgradeType: 0
   upgradeValues: 
   upgradeCosts: 

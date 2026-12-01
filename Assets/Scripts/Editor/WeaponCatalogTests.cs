@@ -4,11 +4,11 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
-// 무기 카탈로그 검증. 새 무기를 만들 때 빠뜨린 값(사격 카드 · 그림 · 조정간 짝)과
-// 카탈로그에 없는 무기를 가리키는 카드를 여기서 잡는다. 기획: Docs/기획/무기_시스템.md 10절
+// 무기 카탈로그 검증. 새 무기를 만들 때 빠뜨린 값(사격 카드 · 그림 · 조정간 짝 · 로비 그림)과
+// 카탈로그에 없는 무기를 가리키는 카드를 여기서 잡는다. 무기 하나의 검사 항목은 WeaponValidation에 있다.
+// 기획: Docs/기획/무기_시스템.md 10절
 public class WeaponCatalogTests
 {
-    private const string PlayerCharPath = "Assets/Data/Player/PlayerChar.asset";
     private const string CardFolder = "Assets/Data/Cards";
 
     private static IReadOnlyList<WeaponData> Weapons => WeaponCatalog.All;
@@ -46,28 +46,15 @@ public class WeaponCatalogTests
         Assert.That(def.ShotLimit, Is.Zero, "기본 무기는 사용 횟수 제한이 없어야 합니다 (소진된 무기가 돌아올 곳)");
     }
 
+    // 무기 인스펙터 맨 위에 나오는 "채워야 할 것"과 같은 검사 (WeaponValidation)
     [Test]
-    public void EveryWeaponHasItsRules()
+    public void EveryWeaponIsComplete()
     {
         Assert.That(Weapons.Select(w => w.WeaponName), Is.Unique, "무기 이름이 겹칩니다");
         var problems = new List<string>();
         foreach (var w in Weapons)
-        {
-            string n = Name(w);
-            if (string.IsNullOrEmpty(w.WeaponName)) problems.Add($"{n}: 이름 없음");
-            if (w.MaxAmmo <= 0) problems.Add($"{n}: 최대 탄약 0");
-            if (w.ShootingCard == null) problems.Add($"{n}: 사격 카드 없음 (장착할 수 없는 무기)");
-            else if (w.ShootingCard.GetAmmoCost(false) > w.MaxAmmo) problems.Add($"{n}: 사격 카드 탄약 비용이 탄창보다 큼");
-
-            // 조정간: 연사 카드와 전환 카드는 짝으로 있어야 한다
-            if (w.HasFireSelector)
-            {
-                if (w.FireSelectorCard == null) problems.Add($"{n}: 연사 카드는 있는데 조정간 카드가 없음 (전환할 방법이 없음)");
-                else if (!BattleState.IsFireSelectorCard(w.FireSelectorCard)) problems.Add($"{n}: 조정간 카드에 ToggleFireModeEffect가 없음");
-                if (w.BurstShootingCard.GetAmmoCost(false) > w.MaxAmmo) problems.Add($"{n}: 연사 카드 탄약 비용이 탄창보다 큼");
-            }
-            else if (w.FireSelectorCard != null) problems.Add($"{n}: 조정간 카드는 있는데 연사 카드가 없음");
-        }
+            foreach (string problem in WeaponValidation.Problems(w))
+                problems.Add($"{Name(w)}: {problem}");
         Assert.That(problems, Is.Empty, string.Join("\n", problems));
     }
 
@@ -89,23 +76,22 @@ public class WeaponCatalogTests
         finally { state.ReleaseRuntimeCards(); }
     }
 
+    // 탄착 설정: 손대지 않은 무기는 공용 연출과 같은 기본값이어야 하고, 지정한 그림 · 빔은 Resources에 있어야 한다
     [Test]
-    public void PlayerHasSpritesForEveryWeapon()
+    public void ImpactSettingsAreValid()
     {
-        var player = AssetDatabase.LoadAssetAtPath<PlayerCharData>(PlayerCharPath);
-        Assert.That(player, Is.Not.Null, PlayerCharPath);
         var problems = new List<string>();
         foreach (var w in Weapons)
         {
-            string n = Name(w);
-            var set = player.weaponVisuals.Find(v => v != null && v.weapon == w);
-            if (set == null) { problems.Add($"{n}: PlayerChar.weaponVisuals에 없음 (기본 그림으로 조용히 대체됨)"); continue; }
-            bool idle = set.standingSprite != null || (set.idleFrames != null && set.idleFrames.Length > 0);
-            bool attack = (set.attackFrames != null && set.attackFrames.Length > 0)
-                          || (set.attackClips != null && set.attackClips.Length > 0)
-                          || (set.attackSequence != null && set.attackSequence.Length > 0);
-            if (!idle) problems.Add($"{n}: 대기 그림 없음");
-            if (!attack) problems.Add($"{n}: 공격 그림 없음");
+            var impact = w.Impact;
+            if (impact == null) { problems.Add($"{Name(w)}: 탄착 설정이 null"); continue; }
+            if (impact.impactCount < 1) problems.Add($"{Name(w)}: 탄착 그림 개수 {impact.impactCount}");
+            if (impact.impactScale <= 0f) problems.Add($"{Name(w)}: 탄착 크기 배율 {impact.impactScale}");
+            if (!string.IsNullOrEmpty(impact.impactKind) && Resources.LoadAll<Sprite>("BattleFx/HitImpact/" + impact.impactKind).Length == 0)
+                problems.Add($"{Name(w)}: Resources/BattleFx/HitImpact/{impact.impactKind}에 그림이 없음");
+            if (!string.IsNullOrEmpty(impact.beamKind) && Resources.LoadAll<Texture2D>("BattleFx/Beam/" + impact.beamKind).Length == 0)
+                problems.Add($"{Name(w)}: Resources/BattleFx/Beam/{impact.beamKind}에 그림이 없음");
+            if (impact.sequence && string.IsNullOrEmpty(impact.impactKind)) problems.Add($"{Name(w)}: 이어 재생(sequence)인데 탄착 그림 이름이 없음");
         }
         Assert.That(problems, Is.Empty, string.Join("\n", problems));
     }
