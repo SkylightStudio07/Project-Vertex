@@ -600,7 +600,9 @@ public class TrainingView : MonoBehaviour
     private int _weaponIndex;
     private TextMeshProUGUI _weaponName;
 
-    private List<WeaponData> Weapons => roster != null && roster.weapons != null ? roster.weapons : null;
+    // 무기 목록은 WeaponCatalog에서 읽는다 (WeaponData.ShowInTraining). 첫 번째가 기본 선택
+    private List<WeaponData> _weapons;
+    private List<WeaponData> Weapons => _weapons ??= WeaponCatalog.ForTraining();
     private WeaponData SelectedWeapon
     {
         get

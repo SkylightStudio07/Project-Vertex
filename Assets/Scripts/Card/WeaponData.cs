@@ -10,6 +10,7 @@ public enum WeaponUpgradeType
 }
 
 // 전투 무기의 정적 정의. 로비 시작 덱(StartingWeaponData)과는 별개다.
+// 에셋을 Assets/Data/Weapons에 만들면 WeaponCatalog에 자동으로 등록된다.
 [CreateAssetMenu(fileName = "NewWeapon", menuName = "Game Asset/Weapon")]
 public class WeaponData : ScriptableObject
 {
@@ -42,6 +43,10 @@ public class WeaponData : ScriptableObject
     [Tooltip("켜면 재장전 후 처음 탄약을 쓰는 카드(초탄)와 탄창을 비우는 카드(막탄) 판정이 이 무기에 적용됩니다.")]
     [SerializeField] private bool usesAmmoBoundary;
 
+    [Header("노출")]
+    [Tooltip("훈련장 무기 선택에 나온다")]
+    [SerializeField] private bool showInTraining = true;
+
     [Header("무기고 강화")]
     [SerializeField] private WeaponUpgradeType upgradeType;
     [Tooltip("단계별 누적 수치. [1, 2]면 1단계 +1, 2단계 +2. 배열 길이가 최대 단계다.")]
@@ -59,6 +64,7 @@ public class WeaponData : ScriptableObject
     public CardData BurstShootingCard => burstShootingCard;
     public CardData FireSelectorCard => fireSelectorCard;
     public bool HasFireSelector => burstShootingCard != null;
+    public bool ShowInTraining => showInTraining;
 
     public WeaponUpgradeType UpgradeType => upgradeType;
     public int MaxUpgradeLevel => upgradeType == WeaponUpgradeType.None || upgradeValues == null ? 0 : upgradeValues.Length;

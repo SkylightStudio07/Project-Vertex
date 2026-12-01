@@ -8,6 +8,5 @@ using UnityEngine;
 public class TrainingRosterSO : ScriptableObject
 {
     public List<EnemyEncounter> encounters = new();
-    [Tooltip("훈련장에서 들고 나갈 수 있는 총기. 첫 번째가 기본 선택이다. 비우면 고르는 칸이 나오지 않고 기본 무기로 출격한다")]
-    public List<WeaponData> weapons = new();
+    // 들고 나갈 무기 목록은 여기 두지 않는다 — WeaponCatalog에서 WeaponData.ShowInTraining이 켜진 무기를 읽는다
 }

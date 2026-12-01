@@ -5,9 +5,6 @@ public class ToggleFireModeEffect : CardEffect
     public override void Execute(CardContext context)
     {
         if (context?.State?.Player == null) return;
-        if (context.Battle != null && context.Battle.State == context.State)
-            context.Battle.ToggleFireMode();
-        else
-            context.State.ToggleFireMode();
+        context.State.ToggleFireMode();
     }
 }

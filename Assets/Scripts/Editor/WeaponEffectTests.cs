@@ -15,6 +15,7 @@ public class WeaponEffectTests
     public void TearDown()
     {
         _state.ReleaseRuntimeCards();
+        RunLoadout.Clear();
         foreach (var asset in _assets)
             if (asset != null) Object.DestroyImmediate(asset);
         _assets.Clear();
@@ -118,7 +119,7 @@ public class WeaponEffectTests
         var shot = Card("Original", true, 1);
         var defaultWeapon = Weapon(Card("Default", false, 2));
         var changedWeapon = Weapon(Card("Changed", false, 3));
-        SetField(battle, "_defaultWeapon", defaultWeapon);
+        RunLoadout.Select(defaultWeapon); // 전투는 런 무기를 들고 시작한다 (TearDown에서 비운다)
         var deck = new List<CardData> { shot };
         battle.StartBattle(new List<EnemyData>(), deck, 42);
         int handChanges = 0;

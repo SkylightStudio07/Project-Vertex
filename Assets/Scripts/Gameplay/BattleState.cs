@@ -40,14 +40,17 @@ public class BattleState
     private CardData ShootingTemplate => CurrentWeapon == null ? null
         : BurstFire && CurrentWeapon.BurstShootingCard != null ? CurrentWeapon.BurstShootingCard : CurrentWeapon.ShootingCard;
 
+    // 무기 · 조정간이 바뀌었을 때 (미리보기 사본은 알리지 않는다). BattleManager가 받아 화면 갱신으로 잇는다
+    public event System.Action<WeaponData> WeaponChanged;
+    public event System.Action FireModeChanged;
+
     public bool ToggleFireMode()
     {
         if (!HasFireSelector) return false;
         BurstFire = !BurstFire;
-        ReplaceShootingCards(Hand);
-        ReplaceShootingCards(DrawPile);
-        ReplaceShootingCards(DiscardPile);
-        ReplaceShootingCards(ExhaustPile);
+        if (_ammoPreview) return true; // 미리보기 사본은 더미를 원본과 함께 쓴다
+        ReplaceWeaponCards();
+        FireModeChanged?.Invoke();
         return true;
     }
 
@@ -62,8 +65,23 @@ public class BattleState
     // 쓰고 남은 조정간 카드를 모든 더미에서 치운다 (매 턴 새로 받는 카드라 쌓이지 않게)
     public void RemoveFireSelectorCards()
     {
-        foreach (var pile in new[] { Hand, DrawPile, DiscardPile, ExhaustPile })
-            pile.RemoveAll(IsFireSelectorCard);
+        foreach (var pile in Piles) pile.RemoveAll(IsFireSelectorCard);
+    }
+
+    private bool _fireSelectorStarted; // 첫 플레이어 턴이 시작됐는지. 그 뒤로는 플레이어 턴 중에 조정간 총을 들면 바로 카드를 받는다
+
+    // 플레이어 턴 시작: 조정간이 있는 총을 들었으면 전환 카드 한 장을 손패에 넣는다 (지난 카드는 치운다)
+    public void BeginFireSelectorTurn()
+    {
+        _fireSelectorStarted = true;
+        DealFireSelectorCard();
+    }
+
+    private void DealFireSelectorCard()
+    {
+        RemoveFireSelectorCards();
+        var template = HasFireSelector ? CurrentWeapon.FireSelectorCard : null;
+        if (template != null) Hand.Add(CreateCard(template));
     }
 
     public bool FirstAmmoUseAvailable { get; private set; }
@@ -76,13 +94,6 @@ public class BattleState
         copy._magazineBonuses = new Dictionary<WeaponData, int>(_magazineBonuses);
         copy._ammoPreview = true;
         return copy;
-    }
-
-    internal void PreviewWeaponReload(WeaponData weapon)
-    {
-        if (Player == null || weapon == null || weapon.ShootingCard == null) return;
-        CurrentWeapon = weapon;
-        ReloadAmmo();
     }
 
     public int ConsumeAmmo(int amount, CardContext context)
@@ -158,6 +169,9 @@ public class BattleState
         return card;
     }
 
+    // ── 무기 장착: 무기를 바꾸는 유일한 길 ──
+    // 전투 시작 · 전환 카드 · 충전식 무기 소진 · 카드 미리보기가 모두 이 함수를 지난다.
+    // 순서: 무기 설정 → 조정간 단발 → 사격 · 재장전 카드 교체 → 가득 재장전 → (플레이어 턴이면) 조정간 카드 → 알림
     public bool ChangePlayerWeapon(WeaponData weapon)
     {
         if (Player == null || weapon == null || weapon.ShootingCard == null)
@@ -165,14 +179,29 @@ public class BattleState
 
         // 이미 든 총기로의 전환은 아무 일도 하지 않는다(재장전 없음). 재장전은 재장전 효과로만 한다.
         if (CurrentWeapon == weapon) return false;
+        if (WeaponCharges.IsSpent(weapon)) return false; // 이번 런에서 사용 횟수를 다 쓴 충전식 무기
 
         CurrentWeapon = weapon;
         BurstFire = false; // 총을 바꾸면 조정간은 단발로 돌아간다
-        ReplaceShootingCards(Hand);
-        ReplaceShootingCards(DrawPile);
-        ReplaceShootingCards(DiscardPile);
-        ReplaceShootingCards(ExhaustPile);
-        return ReloadAmmo();
+        if (_ammoPreview) return ReloadAmmo(); // 미리보기 사본은 더미를 원본과 함께 쓰므로 탄약 값만 바꾼다
+
+        ReplaceWeaponCards();
+        bool reloaded = ReloadAmmo();
+        if (_fireSelectorStarted && Phase == BattlePhase.PlayerTurn) DealFireSelectorCard();
+        else RemoveFireSelectorCards();
+        WeaponChanged?.Invoke(weapon);
+        return reloaded;
+    }
+
+    // 손패 · 뽑을 더미 · 버린 더미 · 소멸 더미. 더미 전체를 도는 코드는 이것을 쓴다
+    private IEnumerable<List<CardData>> Piles
+    {
+        get { yield return Hand; yield return DrawPile; yield return DiscardPile; yield return ExhaustPile; }
+    }
+
+    private void ReplaceWeaponCards()
+    {
+        foreach (var pile in Piles) ReplaceShootingCards(pile);
     }
 
     // 무기별 재장전 카드. 무기에 지정이 없으면 기본 재장전 카드(BaseReloadCard)로 돌아간다
@@ -190,8 +219,7 @@ public class BattleState
     public int RemoveWeaponChangeCards(WeaponData weapon)
     {
         int n = 0;
-        foreach (var pile in new[] { Hand, DrawPile, DiscardPile, ExhaustPile })
-            n += pile.RemoveAll(c => ChangesWeaponTo(c, weapon));
+        foreach (var pile in Piles) n += pile.RemoveAll(c => ChangesWeaponTo(c, weapon));
         return n;
     }
 

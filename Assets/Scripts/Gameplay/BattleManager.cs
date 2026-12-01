@@ -29,8 +29,6 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private int _defaultAmmo = 3; // 전투 시작 시 적용할 기본 탄약 수.
     [FormerlySerializedAs("defaultDrawCount")]
     [SerializeField] private int _defaultDrawCount = 5; // 플레이어 턴 시작 시 기본으로 뽑을 카드 수.
-    [FormerlySerializedAs("defaultWeapon")]
-    [SerializeField] private WeaponData _defaultWeapon; // 전투 시작 시 장착할 기본 무기.
     [Tooltip("무기에 재장전 카드가 따로 없을 때 쓰는 기본 재장전 카드 (무기를 바꿨다 돌아올 때도 이 카드로)")]
     [SerializeField] private CardData _baseReloadCard;
 
@@ -160,10 +158,12 @@ public class BattleManager : MonoBehaviour
         SetupEnemies(enemyDataList);
         _state.WeaponUpgradeLevel = PlayerRecord.GetWeaponUpgrade; // 무기고 강화는 장착(재장전) 전에 연결해야 시작 탄약에 반영된다
         _state.BaseReloadCard = _baseReloadCard;
-        // 훈련장은 고른 총기를 들고 시작한다 (사용 횟수를 다 쓴 충전식 무기는 훈련에서도 기본 무기로 돌아간다)
+        // 전투는 런 무기(RunLoadout)를 들고 시작한다. 훈련장은 고른 총기가 런 무기다
         if (TrainingSession.IsActive) WeaponCharges.Reset(); // 훈련은 매번 가득 찬 상태로
-        var startWeapon = TrainingSession.IsActive && TrainingSession.Weapon != null ? TrainingSession.Weapon : _defaultWeapon;
-        _state.ChangePlayerWeapon(startWeapon);
+        _state.ChangePlayerWeapon(RunLoadout.Usable);
+        // 시작 장착은 알리지 않는다 (전투 UI는 OnBattleStarted로 받는다). 이후의 무기 · 조정간 변경만 화면에 잇는다
+        _state.WeaponChanged += HandleWeaponChanged;
+        _state.FireModeChanged += HandleFireModeChanged;
         SetupBattleDeck(masterDeck);
         SetupCompanionSkills();
         _state.Player.Statuses.NotifyBattleStart(_state, _state.Player);
@@ -269,7 +269,8 @@ public class BattleManager : MonoBehaviour
             _state.Player.StartTurnPassives(_state);
             if (!_isInBattle || _state.Player.IsDead) yield break;
             TakeOutCardtoHand();
-            GiveFireSelectorCard();
+            _state.BeginFireSelectorTurn(); // 조정간이 있는 총이면 매 턴 휘발성 전환 카드 한 장
+            NotifyHandChanged();
         }
         finally
         {
@@ -1107,39 +1108,28 @@ public class BattleManager : MonoBehaviour
         _state.RemoveWeaponChangeCards(weapon);
         Debug.Log($"[BattleManager] 무기 사용 횟수 소진: {weapon.WeaponName} → 기본 무기로 복귀");
         OnWeaponDepleted?.Invoke(weapon);
-        if (_state.CurrentWeapon == weapon && _isInBattle) ChangePlayerWeapon(_defaultWeapon);
+        if (_state.CurrentWeapon == weapon && _isInBattle) ChangePlayerWeapon(RunLoadout.Usable);
         else NotifyHandChanged();
     }
 
-    public bool ChangePlayerWeapon(WeaponData weapon)
+    // 무기 장착 · 조정간 전환은 BattleState가 전부 처리한다 (BattleState.ChangePlayerWeapon / ToggleFireMode).
+    // 여기서는 그 결과를 화면에 알리기만 한다
+    public bool ChangePlayerWeapon(WeaponData weapon) => _state != null && _state.ChangePlayerWeapon(weapon);
+    public bool ToggleFireMode() => _state != null && _state.ToggleFireMode();
+
+    public event Action OnFireModeChanged; // 조정간(단발 / 연사)이 바뀜. 무기를 바꿔 단발로 돌아간 때도 알린다
+
+    private void HandleWeaponChanged(WeaponData weapon)
     {
-        if (_state == null || !_state.ChangePlayerWeapon(weapon)) return false;
-        // 턴 중에 조정간이 있는 총을 들면 그 턴에도 바로 전환할 수 있게 카드를 준다. 다른 총이면 남은 카드를 치운다
-        if (_state.Phase == BattlePhase.PlayerTurn && _isInBattle) GiveFireSelectorCard();
         NotifyHandChanged();
         OnWeaponChanged?.Invoke(weapon);
         OnFireModeChanged?.Invoke();
-        return true;
     }
 
-    // ── 조정간 (단발 / 연사). 든 총에 조정간이 있으면 매 턴 휘발성 전환 카드 한 장을 손패에 넣는다 ──
-    public event Action OnFireModeChanged;
-
-    private void GiveFireSelectorCard()
+    private void HandleFireModeChanged()
     {
-        if (_state == null) return;
-        _state.RemoveFireSelectorCards();
-        var template = _state.HasFireSelector ? _state.CurrentWeapon.FireSelectorCard : null;
-        if (template != null) _state.Hand.Add(_state.CreateCard(template));
-        NotifyHandChanged();
-    }
-
-    public bool ToggleFireMode()
-    {
-        if (_state == null || !_state.ToggleFireMode()) return false;
         NotifyHandChanged();
         OnFireModeChanged?.Invoke();
-        return true;
     }
 
     private void OnDestroy()

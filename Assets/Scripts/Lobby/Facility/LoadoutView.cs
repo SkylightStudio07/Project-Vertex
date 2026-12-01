@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // 출정 준비(메뉴 01) 화면 내용: 선택 무기(그림 · 수치) · 무기 칸 4개 · 시작 덱 줄 · 특전 카드 · 진행 중 의뢰.
 // 출정·닫기는 TentInteractionHandler가 맡고, 이 컴포넌트는 보여 주기만 한다. 아트: ArtDirection/LoadoutMockup (v3, layout.json 1920×1080)
-// 무기 선택은 아직 권총 고정 (전투 기본 무기). 다른 무기는 아티팩트 해금 표시만.
+// 선택 무기는 런 무기(RunLoadout)를 읽는다. 고르는 기능은 아직 없어 카탈로그 기본 무기(권총)다. 다른 무기는 아티팩트 해금 표시만.
 public class LoadoutView : MonoBehaviour
 {
     [System.Serializable]
@@ -26,7 +26,6 @@ public class LoadoutView : MonoBehaviour
     }
 
     [Header("무기")]
-    [SerializeField] private WeaponData selectedWeapon;
     [SerializeField] private Sprite selectedArt;
     [SerializeField] private Image heroArt;
     [SerializeField] private TextMeshProUGUI weaponName;
@@ -92,7 +91,7 @@ public class LoadoutView : MonoBehaviour
 
     private void RefreshWeapon()
     {
-        var w = selectedWeapon;
+        var w = RunLoadout.Weapon;
         heroArt.sprite = selectedArt;
         heroArt.enabled = selectedArt != null;
         if (w != null)
@@ -113,7 +112,7 @@ public class LoadoutView : MonoBehaviour
         foreach (var s in slots)
         {
             bool empty = s.weapon == null;
-            bool selected = !empty && s.weapon == selectedWeapon;
+            bool selected = !empty && s.weapon == w;
             bool locked = !empty && !selected;
             s.frame.sprite = empty ? slotEmpty : selected ? slotSelected : locked ? slotLocked : slotNormal;
             s.artImage.gameObject.SetActive(!empty);
