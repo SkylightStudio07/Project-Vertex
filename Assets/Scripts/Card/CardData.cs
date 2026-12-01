@@ -3,6 +3,7 @@
 // 작성자    : SkylightStudio07 - 박영서
 // 작성일    : 2026-04-12
 // description   : 카드 기본 데이터를 정의하는 ScriptableObject
+//             기본/강화 데이터를 제공하며, 상태에 따른 표시·사용 방식 평가는 CardEvaluation이 담당.
 // ============================================================
 // 업데이트 로그
 // ------------------------------------------------------------
@@ -14,6 +15,10 @@
 // 수치 조합마다 이펙트 에셋이 늘어나는 문제 해소. 이름·코스트·키워드는 CardUpgradeState로 통합.
 // 구 루트 필드(이름·코스트·키워드·이펙트 참조)는 전부 삭제 — 카드 데이터 원본은 노션 DB 기준,
 // 에셋은 새 구조로 재작성한다.
+// 2026-12-01 | 배경민 | 카드 설명 계산을 공통 평가 경로로 분리.
+// 기존 GetDescription·ResolveDescription의 설명 토큰 치환, 보정 수치 색상, 특효 문구 구성을 CardEvaluation으로 이동.
+// GetDescription은 공통 평가 결과를 반환하도록 변경. 상태에 따른 대상·피해 변경을 설명과 실제 효과에 같은 규칙으로 반영하기 위함.
+// EffectsOf(bool)를 private → internal로 변경하여 CardEvaluation이 기본/강화 효과 목록을 각각 조회하도록 함.
 // ============================================================
 
 
@@ -122,8 +127,6 @@ public class CardData : ScriptableObject
         }
     }
     public CardUseMode UseMode => useMode;
-    // 기존 호출부도 공통 평가 통로를 사용한다. 카드 자체는 상태를 보관하지 않는다.
-    public CardUseMode GetUseMode(BattleState state) => CardEvaluation.GetUseMode(this, state);
     // 저주 등 사용 불가 카드. 손패에는 남지만 플레이가 막힌다(드래그해서 놓아도 사용되지 않음).
     public bool IsUnplayable      => useMode == CardUseMode.Unplayable;
     // target: 적 지정 카드면 그 적 기준으로 조건을 본다 (예: 대상에게 취약·약화·중독이 모두 있을 때만)
