@@ -283,7 +283,8 @@ public class BattleManager : MonoBehaviour
             _state.Energy = _state.MaxEnergy;
             _state.Player.StartTurnPassives(_state);
             if (!_isInBattle || _state.Player.IsDead) yield break;
-            TakeOutCardtoHand();
+            _state.RemoveFireSelectorCards();
+            TakeOutCardtoHand(_state.FireSelectorSlots);
             _state.BeginFireSelectorTurn(); // 조정간이 있는 총이면 매 턴 휘발성 전환 카드 한 장
             NotifyHandChanged();
         }
@@ -829,16 +830,17 @@ public class BattleManager : MonoBehaviour
     // 카드 더미 조작 (Effect에서 호출 가능)
     // ─────────────────────────────────────────────
 
-    public void TakeOutCardtoHand()
+    public void TakeOutCardtoHand(int reservedSlots = 0)
     {
-        if (_state.Hand.Count >= 10)
+        int limit = BattleState.MaxHandSize - Mathf.Max(0, reservedSlots);
+        if (_state.Hand.Count >= limit)
         {
             Debug.Log("손패가 가득 참.");
             return;
         }
 
         bool drew = false;
-        for (int i = 0; i < _state.DrawCount && _state.Hand.Count < 10; i++)
+        for (int i = 0; i < _state.DrawCount && _state.Hand.Count < limit; i++)
         {
             if (_state.DrawPile.Count == 0)
             {
@@ -867,7 +869,7 @@ public class BattleManager : MonoBehaviour
         if (_state == null || count <= 0) return;
 
         bool drew = false;
-        for (int i = 0; i < count && _state.Hand.Count < 10; i++)
+        for (int i = 0; i < count && !_state.HandIsFull; i++)
         {
             if (_state.DrawPile.Count == 0)
             {
@@ -914,7 +916,7 @@ public class BattleManager : MonoBehaviour
     // 카드 한 장을 런타임 복사본으로 만들어 손패에 추가한다.
     public void AddCardToHand(CardData card)
     {
-        if (_state == null || card == null || _state.Hand.Count >= 10) return;
+        if (_state == null || card == null || _state.HandIsFull) return;
 
         _state.Hand.Add(_state.CreateCard(card));
         NotifyHandChanged();
@@ -924,7 +926,7 @@ public class BattleManager : MonoBehaviour
     public void ReturnCardToHand(CardData card)
     {
         if (_state == null || card == null) return;
-        if (_state.Hand.Count >= 10) { _state.DiscardPile.Add(card); return; }
+        if (_state.HandIsFull) { _state.DiscardPile.Add(card); return; }
         _state.Hand.Add(card);
         NotifyHandChanged();
     }
@@ -935,7 +937,7 @@ public class BattleManager : MonoBehaviour
         bool added = false;
         foreach (var card in cards)
         {
-            if (_state.Hand.Count >= 10) break;
+            if (_state.HandIsFull) break;
             if (card == null) continue;
             _state.Hand.Add(_state.CreateCard(card));
             added = true;

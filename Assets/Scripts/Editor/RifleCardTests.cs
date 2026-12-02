@@ -267,6 +267,43 @@ public class RifleCardTests
         Assert.That(_state.Player.Block, Is.Zero);
     }
 
+    // 이슈 #81: 조정간 카드가 손패 한도(10장)를 넘기면 안 된다
+    [Test]
+    public void TurnStartDrawLeavesRoomForFireSelector()
+    {
+        var filler = AssetDatabase.LoadAssetAtPath<CardData>(Root + Suppress + ".asset");
+        _state.Hand.Clear();
+        for (int i = 0; i < 20; i++) _state.DrawPile.Add(_state.CreateCard(filler));
+        _state.DrawCount = 12;
+
+        // 턴 시작과 같은 순서 (BattleManager.StartPlayerTurn)
+        _state.RemoveFireSelectorCards();
+        _battle.TakeOutCardtoHand(_state.FireSelectorSlots);
+        _state.BeginFireSelectorTurn();
+
+        Assert.That(_state.Hand.Count, Is.EqualTo(BattleState.MaxHandSize));
+        Assert.That(_state.Hand.FindAll(BattleState.IsFireSelectorCard).Count, Is.EqualTo(1), "조정간 카드는 꼭 한 장 들어온다");
+    }
+
+    [Test]
+    public void FireSelectorNeverOverfillsHand()
+    {
+        var filler = AssetDatabase.LoadAssetAtPath<CardData>(Root + Suppress + ".asset");
+        _state.ChangePlayerWeapon(Weapon("권총"));
+        _state.Phase = BattlePhase.PlayerTurn;
+        _state.BeginFireSelectorTurn();
+        _state.Hand.Clear();
+        for (int i = 0; i < BattleState.MaxHandSize; i++) _state.Hand.Add(_state.CreateCard(filler));
+
+        _state.ChangePlayerWeapon(Weapon("돌격소총")); // 손패가 가득 찬 채로 조정간 총을 든다
+        Assert.That(_state.Hand.Count, Is.EqualTo(BattleState.MaxHandSize));
+
+        _state.Hand.RemoveAt(0);
+        _state.BeginFireSelectorTurn(); // 자리가 있으면 다음 턴에 들어온다
+        Assert.That(_state.Hand.FindAll(BattleState.IsFireSelectorCard).Count, Is.EqualTo(1));
+        Assert.That(_state.Hand.Count, Is.EqualTo(BattleState.MaxHandSize));
+    }
+
     private sealed class Target : ICombatant
     {
         public int HP { get; set; } = 500;

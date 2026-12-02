@@ -81,6 +81,9 @@ public class BattleState
         foreach (var pile in Piles) pile.RemoveAll(IsFireSelectorCard);
     }
 
+    // 턴 시작 뽑기가 조정간 카드를 위해 비워 둘 손패 칸 수
+    public int FireSelectorSlots => HasFireSelector && CurrentWeapon.FireSelectorCard != null ? 1 : 0;
+
     private bool _fireSelectorStarted; // 첫 플레이어 턴이 시작됐는지. 그 뒤로는 플레이어 턴 중에 조정간 총을 들면 바로 카드를 받는다
 
     // 플레이어 턴 시작: 조정간이 있는 총을 들었으면 전환 카드 한 장을 손패에 넣는다 (지난 카드는 치운다)
@@ -94,7 +97,9 @@ public class BattleState
     {
         RemoveFireSelectorCards();
         var template = HasFireSelector ? CurrentWeapon.FireSelectorCard : null;
-        if (template != null) Hand.Add(CreateCard(template));
+        // 손패 한도를 넘기지 않는다. 턴 시작에는 BattleManager가 이 카드 자리를 비워 두고 뽑으므로 항상 들어온다 (FireSelectorSlots).
+        // 손패가 가득 찬 채로 조정간 총을 들게 되는 드문 경우에만 그 턴의 조정간 카드가 빠진다
+        if (template != null && !HandIsFull) Hand.Add(CreateCard(template));
     }
 
     public bool FirstAmmoUseAvailable { get; private set; }
@@ -273,6 +278,8 @@ public class BattleState
     public int AmmoSpentThisTurn;   // 이번 턴에 카드로 쓴 탄약 (화력전개: AmmoSpentThresholdEffectsStatusBehavior). 플레이어 턴 시작에 0
     public BattlePhase Phase;
 
+    public const int MaxHandSize = 10;
+    public bool HandIsFull => Hand.Count >= MaxHandSize; // 손패에 넣는 코드는 전부 이것을 본다 (조정간 카드 포함)
     public List<CardData> Hand        = new();
     public List<CardData> DrawPile    = new();
     public List<CardData> DiscardPile = new();
