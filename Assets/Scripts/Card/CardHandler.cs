@@ -7,6 +7,12 @@
 //              드롭 대상 판정 및 BattleManager에 카드 사용을 요청한다.
 //              이동, 정렬, 화살표 등 화면 표현은 CardInteractionView에 위임한다.
 // ============================================================
+// 업데이트 로그
+// ------------------------------------------------------------
+// 2026-12-01 | 배경민 | 상태가 변경한 사용 방식을 입력 처리에 반영.
+// OnDrag·TryDrop에서 저장된 CardData.UseMode 대신 CardEvaluation.GetUseMode의 현재 평가 결과를 사용.
+// 영거리 사격 등으로 광역 공격이 단일 대상 공격으로 바뀌면 화살표 선택과 드롭 판정도 같은 방식으로 전환되도록 함.
+// ============================================================
 
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -134,7 +140,7 @@ public class CardHandler : MonoBehaviour,
 
         if (_state != CardState.Dragging) return;
         if (_cardView.Data != null &&
-            _cardView.Data.GetUseMode(BattleManager.Instance?.State) == CardData.CardUseMode.SelectEnemy &&
+            CardEvaluation.GetUseMode(_cardView.Data, BattleManager.Instance?.State) == CardData.CardUseMode.SelectEnemy &&
             eventData.position.y >= _dropYThreshold * UiScale)
         {
             _targetingPointerPosition = eventData.position;
@@ -164,7 +170,7 @@ public class CardHandler : MonoBehaviour,
         target = null;
         if (_cardView.Data == null) return false;
 
-        switch (_cardView.Data.GetUseMode(BattleManager.Instance?.State))
+        switch (CardEvaluation.GetUseMode(_cardView.Data, BattleManager.Instance?.State))
         {
             case CardData.CardUseMode.DropToPlayArea:
                 return eventData.position.y >= _dropYThreshold * UiScale;

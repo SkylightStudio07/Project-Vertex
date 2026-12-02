@@ -1,3 +1,15 @@
+// ============================================================
+// filename   : ReloadDrawTests.cs
+// 작성자    : GongJaCh
+// 작성일    : 2026-11-23
+// description   : 재장전 상태 효과와 손패 설명 갱신을 검증하는 EditMode 테스트.
+// ============================================================
+// 업데이트 로그
+// ------------------------------------------------------------
+// 2026-12-01 | 배경민 | 재장전 알림과 손패 설명 갱신 회귀 테스트 추가.
+// 재장전 부가 효과 이후 알림, 미리보기 알림 차단, 실제 HandView 갱신 및 전투 교체·해제 시 구독 정리를 검증.
+// ============================================================
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -83,4 +95,117 @@ public class ReloadDrawTests
                                       new CardContext { State = _state, Battle = _battle });
         Assert.AreEqual(2, _state.Hand.Count);
     }
+
+    [Test]
+    public void ReloadNotificationRunsAfterAmmoFlagsAndReloadEffectsAreUpdated()
+    {
+        _state.ChangePlayerWeapon(AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/권총.asset"));
+        ApplyReloadDraw();
+        int notifications = 0;
+        _state.OnAmmoReloaded += () =>
+        {
+            notifications++;
+            Assert.That(_state.Ammo, Is.EqualTo(_state.MaxAmmo));
+            Assert.That(_state.FirstAmmoUseAvailable && _state.LastAmmoUseAvailable, Is.True);
+            Assert.That(_state.Hand.Count, Is.EqualTo(1), "재장전 드로우 효과 이후 알림이어야 합니다.");
+        };
+        _state.Ammo = 0;
+        Assert.That(_state.ReloadAmmo(), Is.True);
+        Assert.That(notifications, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void PreviewReloadDoesNotNotifyLiveHandOrChangeLiveAmmo()
+    {
+        int notifications = 0;
+        _state.OnAmmoReloaded += () => notifications++;
+        _state.Ammo = 0;
+        EffectRunner.Preview(new List<CardEffect> { new ReloadAmmoEffect() }, new CardContext { State = _state });
+        Assert.That(notifications, Is.Zero);
+        Assert.That(_state.Ammo, Is.Zero);
+    }
+
+    [Test]
+    public void ReloadRefreshesHandDescriptionWithoutDrawOrStatusChange()
+    {
+        var shot = PrepareEmptyPistolWithMastery();
+        var hand = AttachHandDescription(shot);
+        Assert.That(Plain(hand.label.text), Does.Contain("6 대미지"));
+        int handChanges = 0;
+        int statusChanges = 0;
+        _battle.OnHandChanged += () => handChanges++;
+        _state.Player.Statuses.OnChanged += () => statusChanges++;
+
+        new ReloadAmmoEffect().Execute(new CardContext { State = _state, Battle = _battle });
+
+        Assert.That(_state.FirstAmmoUseAvailable, Is.True);
+        Assert.That(Plain(hand.label.text), Does.Contain("10 대미지"));
+        Assert.That(handChanges, Is.Zero);
+        Assert.That(statusChanges, Is.Zero);
+    }
+
+    [Test]
+    public void HandUnsubscribesReloadWhenReboundToAnotherBattleOrDestroyed()
+    {
+        var shot = PrepareEmptyPistolWithMastery();
+        var hand = AttachHandDescription(shot);
+        var nextState = new BattleState { Player = new PlayerCombatant() };
+        nextState.ChangePlayerWeapon(AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/권총.asset"));
+        var mastery = AssetDatabase.LoadAssetAtPath<StatusDefinition>("Assets/Data/Status/PistolBoundaryMastery.asset");
+        nextState.Player.AddPassive(mastery.CreateInstance(1, 4));
+        typeof(BattleManager).GetField("_state", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(_battle, nextState);
+        Watch(hand.handView);
+
+        hand.label.text = "이전 전투 알림 무시";
+        _state.ReloadAmmo();
+        Assert.That(hand.label.text, Is.EqualTo("이전 전투 알림 무시"));
+        nextState.ReloadAmmo();
+        Assert.That(Plain(hand.label.text), Does.Contain("10 대미지"));
+
+        // EditMode에서 자동 실행되지 않는 Unity 수명주기 해제도 직접 검증한다.
+        typeof(HandView).GetMethod("OnDestroy", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(hand.handView, null);
+        UnityEngine.Object.DestroyImmediate(hand.handView.gameObject);
+        hand.label.text = "해제된 손패 알림 무시";
+        nextState.ReloadAmmo();
+        Assert.That(hand.label.text, Is.EqualTo("해제된 손패 알림 무시"));
+    }
+
+    private CardData PrepareEmptyPistolWithMastery()
+    {
+        var pistol = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/권총.asset");
+        _state.ChangePlayerWeapon(pistol);
+        var shot = _state.CreateCard(pistol.ShootingCard);
+        _state.Hand.Add(shot);
+        _state.ConsumeAmmo(_state.Ammo, new CardContext { State = _state, Card = shot });
+        var mastery = AssetDatabase.LoadAssetAtPath<StatusDefinition>("Assets/Data/Status/PistolBoundaryMastery.asset");
+        _state.Player.AddPassive(mastery.CreateInstance(1, 4));
+        return shot;
+    }
+
+    private (HandView handView, TMPro.TextMeshProUGUI label) AttachHandDescription(CardData shot)
+    {
+        GameObject NewObject(string name)
+        {
+            var obj = new GameObject(name);
+            _assets.Add(obj);
+            return obj;
+        }
+        var view = NewObject("Reload description card").AddComponent<CardView>();
+        var label = NewObject("Reload description label").AddComponent<TMPro.TextMeshProUGUI>();
+        typeof(CardView).GetField("descriptionText", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(view, label);
+        typeof(CardView).GetProperty("Data").SetValue(view, shot);
+        typeof(BattleManager).GetField("_isInBattle", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(_battle, true);
+        var handView = NewObject("Reload description hand").AddComponent<HandView>();
+        var views = (List<CardView>)typeof(HandView).GetField("_cardViews", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(handView);
+        views.Add(view);
+        Watch(handView);
+        view.RefreshDescription();
+        return (handView, label);
+    }
+
+    private static void Watch(HandView handView)
+        => typeof(HandView).GetMethod("WatchBattleState", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(handView, null);
+
+    private static string Plain(string text)
+        => System.Text.RegularExpressions.Regex.Replace(text, "<[^>]+>", "");
 }

@@ -1,3 +1,17 @@
+// ============================================================
+// filename   : BattleManager.cs
+// 작성자    : SkylightStudio07
+// 작성일    : 2026-05-03
+// description   : 전투 진행·카드 사용 확정·효과 실행 대기열·대상 재선택을 관리하는 클래스.
+// ============================================================
+// 업데이트 로그
+// ------------------------------------------------------------
+// 2026-12-01 | 배경민 | 상태가 변경한 카드 사용 방식을 공통 평가 결과로 판정하도록 변경.
+// 사용 가능 여부·대상 검사·무료 자동 사용에서 CardEvaluation을 사용하고 적의 전투 소속·생존·보호 조건을 공통 검사.
+// 수동 사용과 자동 사용의 성공 시점에 Modifiers.Commit을 호출하여 적용된 일회성 상태를 소모하고 남은 카드의 표시를 복구.
+// 실행 대기 중 대상이 사망한 경우에도 저장한 변경 결과를 기준으로 재선택하여 소모된 상태의 효과가 사용한 카드에서 유지되도록 함.
+// ============================================================
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -519,11 +533,11 @@ public class BattleManager : MonoBehaviour
         if (card == null || _state == null || !_state.Hand.Contains(card)) return false;
         if (card.IsUnplayable) return false;   // 저주 등 사용 불가 카드 — 손패에는 남지만 플레이 불가
         // 적 지정 카드의 조건은 살아 있는 적 중 하나라도 만족하면 손에서 쓸 수 있게 보이고, 실제 사용은 고른 적 기준으로 다시 본다
-        if (card.GetUseMode(_state) != CardData.CardUseMode.SelectEnemy && !card.IsPlayConditionMet(_state)) return false;
+        if (CardEvaluation.GetUseMode(card, _state) != CardData.CardUseMode.SelectEnemy && !card.IsPlayConditionMet(_state)) return false;
         if (_state.Player != null && !_state.Player.Statuses.AllowsCardPlay(CreateCardPlayContext(card, null))) return false;
         if (!CanPayCardPlayCost(GetCardPlayCost(card))) return false;
 
-        if (card.GetUseMode(_state) == CardData.CardUseMode.SelectEnemy)
+        if (CardEvaluation.GetUseMode(card, _state) == CardData.CardUseMode.SelectEnemy)
         {
             foreach (var e in _state.Enemies)
                 if (CardEvaluation.IsValidEnemyTarget(e, _state)

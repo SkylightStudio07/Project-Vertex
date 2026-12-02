@@ -1,3 +1,17 @@
+// ============================================================
+// filename   : ShotgunCardTests.cs
+// 작성자    : Bai Kyungmin
+// 작성일    : 2026-11-30
+// description   : 샷건 카드 데이터와 공통 카드 평가·상태 소모·손패 복구를 검증하는 EditMode 테스트.
+// ============================================================
+// 업데이트 로그
+// ------------------------------------------------------------
+// 2026-12-01 | 배경민 | 샷건 카드 5장과 카드 변경 규칙의 동작을 검증하는 테스트 추가.
+// 기본/강화 수치·기본 이미지·효과 참조, 상태에 따른 설명·대상·피해 변경 및 사용 후 남은 카드 복구를 검증.
+// 사용 실패 시 상태 유지, 방어도 제거 순서, 다단·연속 사용, 취약·약화 표시와 실제 피해 일치를 검증.
+// 실제 CardView 갱신과 테스트 전용 새 상태의 확장을 확인하여 UI 연결 및 상태 종류별 분기 없는 공통 경로를 검증.
+// ============================================================
+
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -100,10 +114,10 @@ public class ShotgunCardTests
         Field(locked, "useMode", CardData.CardUseMode.Unplayable);
         GainFocus();
         GainFocus();
-        Assert.That(area.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
+        Assert.That(CardEvaluation.GetUseMode(area, _state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
         Assert.That(Text(area), Is.EqualTo("선택한 대상에게 피해 10"));
         Assert.That(((DamageEffect)area.ActiveEffects[0]).amount, Is.EqualTo(5));
-        foreach (var card in new[] { single, random, skill, locked }) Assert.That(card.GetUseMode(_state), Is.EqualTo(card.UseMode));
+        foreach (var card in new[] { single, random, skill, locked }) Assert.That(CardEvaluation.GetUseMode(card, _state), Is.EqualTo(card.UseMode));
         Assert.That(locked.UseMode, Is.EqualTo(CardData.CardUseMode.Unplayable));
         Assert.That(_state.Player.Statuses.GetMagnitude(Focus), Is.EqualTo(1));
         Assert.That(Text(area), Is.EqualTo("선택한 대상에게 피해 10"));
@@ -117,14 +131,14 @@ public class ShotgunCardTests
         var template = Card();
         _state.DrawPile.Add(template);
         _battle.DrawCards(1);
-        Assert.That(template.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
+        Assert.That(CardEvaluation.GetUseMode(template, _state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
         _battle.AddCardToHand(template);
         var generated = _state.Hand[_state.Hand.Count - 1];
-        Assert.That(generated.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
+        Assert.That(CardEvaluation.GetUseMode(generated, _state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
         _state.Player.Statuses.Modify(Focus, StatusStackOperation.RemoveAll, 0);
         foreach (var card in new[] { existing, template, generated })
         {
-            Assert.That(card.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.DropToPlayArea));
+            Assert.That(CardEvaluation.GetUseMode(card, _state), Is.EqualTo(CardData.CardUseMode.DropToPlayArea));
             Assert.That(Text(card), Is.EqualTo("모든 적에게 피해 5"));
         }
     }
@@ -157,7 +171,7 @@ public class ShotgunCardTests
         var context = Context(attack, _state.Enemies[0]);
         context.Modifiers.Commit(context);
         Assert.That(_state.Player.Statuses.Has(Focus), Is.False);
-        Assert.That(other.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.DropToPlayArea));
+        Assert.That(CardEvaluation.GetUseMode(other, _state), Is.EqualTo(CardData.CardUseMode.DropToPlayArea));
         Assert.That(Text(other), Is.EqualTo("모든 적에게 피해 5"));
         EffectRunner.ExecuteImmediate(attack.ActiveEffects, context);
         Assert.That(_state.Enemies[0].HP, Is.EqualTo(80));
@@ -257,7 +271,7 @@ public class ShotgunCardTests
         card.CardEffect.Clear();
         card.CardEffect.Add(new RepeatEffect { count = 2, effects = new List<CardEffect> { area } });
         GainFocus();
-        Assert.That(card.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
+        Assert.That(CardEvaluation.GetUseMode(card, _state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
         var context = Context(card, _state.Enemies[0]);
         context.Modifiers.Commit(context);
         EffectRunner.ExecuteImmediate(card.ActiveEffects, context);
@@ -282,7 +296,7 @@ public class ShotgunCardTests
         var originalMode = template.UseMode;
         GainFocus();
         Assert.That(Text(card), Does.Contain("선택한 대상"));
-        Assert.That(card.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
+        Assert.That(CardEvaluation.GetUseMode(card, _state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
         Assert.That(template.UseMode, Is.EqualTo(originalMode));
         Assert.That(template.GetFullDescription(), Is.EqualTo(originalText));
     }
@@ -317,10 +331,10 @@ public class ShotgunCardTests
         Assert.That(Plain(label.text), Is.EqualTo("모든 적에게 피해 5"));
         GainFocus();
         Assert.That(Plain(label.text), Is.EqualTo("선택한 대상에게 피해 10"));
-        Assert.That(unused.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
+        Assert.That(CardEvaluation.GetUseMode(unused, _state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
         Assert.That(_battle.TryPlayCard(played, _state.Enemies[0]), Is.True);
         Assert.That(Plain(label.text), Is.EqualTo("모든 적에게 피해 5"));
-        Assert.That(unused.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.DropToPlayArea));
+        Assert.That(CardEvaluation.GetUseMode(unused, _state), Is.EqualTo(CardData.CardUseMode.DropToPlayArea));
     }
 
     [Test]
@@ -372,7 +386,7 @@ public class ShotgunCardTests
         Field(card, "useMode", CardData.CardUseMode.SelectEnemy);
         _state.Player.AddPassive(definition.CreateInstance(1));
 
-        Assert.That(card.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.DropToPlayArea));
+        Assert.That(CardEvaluation.GetUseMode(card, _state), Is.EqualTo(CardData.CardUseMode.DropToPlayArea));
         Assert.That(Text(card), Is.EqualTo("모든 적에게 피해 15"));
         var context = Context(card, null);
         var preview = EffectRunner.Preview(card.ActiveEffects, context);
@@ -384,7 +398,7 @@ public class ShotgunCardTests
         Assert.That(_state.Player.Statuses.Has(definition), Is.False);
         EffectRunner.ExecuteImmediate(card.ActiveEffects, context);
         foreach (var enemy in _state.Enemies) Assert.That(enemy.HP, Is.EqualTo(85));
-        Assert.That(card.GetUseMode(_state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
+        Assert.That(CardEvaluation.GetUseMode(card, _state), Is.EqualTo(CardData.CardUseMode.SelectEnemy));
         Assert.That(Text(card), Is.EqualTo("선택한 대상에게 피해 5"));
     }
 
