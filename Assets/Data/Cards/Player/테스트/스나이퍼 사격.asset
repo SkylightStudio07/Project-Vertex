@@ -18,14 +18,20 @@ MonoBehaviour:
   cardRarity: 0
   cardOwner: 0
   isWeaponShootingCard: 1
+  isWeaponReloadCard: 0
   cardDescription: "\uC0AC\uACA9\uD574, {0.amount} \uB300\uBBF8\uC9C0\uB97C \uC801\uC5D0\uAC8C
     \uAC00\uD569\uB2C8\uB2E4."
+  upgradedDescription: 
   useMode: 1
+  playCondition:
+    rid: -2
   isUpgraded: 0
   normalState:
     cardName: "\uC800\uACA9\uCD1D \uC0AC\uACA9"
     energyCost: 1
     ammoCost: 1
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
     - rid: 4680130923130519623
     isExhaust: 0
@@ -36,6 +42,8 @@ MonoBehaviour:
     cardName: "\uC800\uACA9\uCD1D \uC0AC\uACA9+"
     energyCost: 1
     ammoCost: 1
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
     - rid: 4680130923130519620
     isExhaust: 0
@@ -47,35 +55,59 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
     - rid: 4680130923130519620
       type: {class: DamageEffect, ns: , asm: Assembly-CSharp}
       data:
-        amount: 12
+        amount: 18
         scaling:
           source: 0
           target: 0
           status: {fileID: 0}
           multiplier: 0
           flatBonus: 0
+          percent: 0
+        conditionalBonuses: []
         hitCount: 1
+        hitCountScaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
         targets:
           mode: 1
         piercing: 0
         environmentalDamage: 0
         hitInterval: 0.08
+        onKillEffects: []
+        effectiveAgainst: 0
     - rid: 4680130923130519623
       type: {class: DamageEffect, ns: , asm: Assembly-CSharp}
       data:
-        amount: 9
+        amount: 13
         scaling:
           source: 0
           target: 0
           status: {fileID: 0}
           multiplier: 0
           flatBonus: 0
+          percent: 0
+        conditionalBonuses: []
         hitCount: 1
+        hitCountScaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
         targets:
           mode: 1
         piercing: 0
         environmentalDamage: 0
         hitInterval: 0.08
+        onKillEffects: []
+        effectiveAgainst: 0
