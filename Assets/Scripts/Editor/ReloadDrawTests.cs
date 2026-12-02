@@ -151,7 +151,7 @@ public class ReloadDrawTests
         var hand = AttachHandDescription(shot);
         var nextState = new BattleState { Player = new PlayerCombatant() };
         nextState.ChangePlayerWeapon(AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/권총.asset"));
-        var mastery = AssetDatabase.LoadAssetAtPath<StatusDefinition>("Assets/Data/Status/PistolBoundaryMastery.asset");
+        var mastery = FirstShotBonusStatus();
         nextState.Player.AddPassive(mastery.CreateInstance(1, 4));
         typeof(BattleManager).GetField("_state", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(_battle, nextState);
         Watch(hand.handView);
@@ -170,6 +170,25 @@ public class ReloadDrawTests
         Assert.That(hand.label.text, Is.EqualTo("해제된 손패 알림 무시"));
     }
 
+    // 초탄 피해 상태(탄창 숙련)는 #77에서 지워졌다. 재장전으로 설명이 바뀌는 상황을 만들기 위한 테스트 전용 상태
+    [Serializable]
+    private sealed class FirstShotBonusBehavior : StatusBehavior
+    {
+        public override int CardDamageBonus(StatusInstance status, CardContext context)
+            => context?.IsFirstAmmoUse == true ? status.Potency : 0;
+    }
+
+    private StatusDefinition FirstShotBonusStatus()
+    {
+        var def = ScriptableObject.CreateInstance<StatusDefinition>();
+        _assets.Add(def);
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        typeof(StatusDefinition).GetField("statusId", flags).SetValue(def, "TestFirstShotBonus");
+        typeof(StatusDefinition).GetField("durationPolicy", flags).SetValue(def, StatusDurationPolicy.Permanent);
+        typeof(StatusDefinition).GetField("behaviors", flags).SetValue(def, new List<StatusBehavior> { new FirstShotBonusBehavior() });
+        return def;
+    }
+
     private CardData PrepareEmptyPistolWithMastery()
     {
         var pistol = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/권총.asset");
@@ -177,7 +196,7 @@ public class ReloadDrawTests
         var shot = _state.CreateCard(pistol.ShootingCard);
         _state.Hand.Add(shot);
         _state.ConsumeAmmo(_state.Ammo, new CardContext { State = _state, Card = shot });
-        var mastery = AssetDatabase.LoadAssetAtPath<StatusDefinition>("Assets/Data/Status/PistolBoundaryMastery.asset");
+        var mastery = FirstShotBonusStatus();
         _state.Player.AddPassive(mastery.CreateInstance(1, 4));
         return shot;
     }
