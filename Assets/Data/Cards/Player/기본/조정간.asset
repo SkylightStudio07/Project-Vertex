@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fed94517fa0815409fca98833d909fb, type: 3}
   m_Name: "\uC870\uC815\uAC04"
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardImage: {fileID: 0}
+  cardImage: {fileID: 21300000, guid: 3c4865e5e285e694ba2380828ac59cfe, type: 3}
   CardBackground: {fileID: 21300000, guid: 502d3d549eaa8524f86c10abb442105f, type: 3}
   cardType: 1
   cardRarity: 0
@@ -21,6 +21,7 @@ MonoBehaviour:
   isWeaponReloadCard: 0
   cardDescription: "\uC870\uC815\uAC04\uC744 \uC804\uD658\uD569\uB2C8\uB2E4. (\uB2E8\uBC1C
     \u2194 \uC5F0\uC0AC)"
+  upgradedDescription: 
   useMode: 0
   playCondition:
     rid: -2
@@ -29,6 +30,8 @@ MonoBehaviour:
     cardName: "\uC870\uC815\uAC04"
     energyCost: 0
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
     - rid: 8428485149983768687
     isExhaust: 1
@@ -39,6 +42,8 @@ MonoBehaviour:
     cardName: "\uC870\uC815\uAC04"
     energyCost: 0
     ammoCost: 0
+    energyCostIsX: 0
+    ammoCostIsX: 0
     effects:
     - rid: 8428485149983768688
     isExhaust: 1
