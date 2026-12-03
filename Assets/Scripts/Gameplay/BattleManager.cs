@@ -274,6 +274,7 @@ public class BattleManager : MonoBehaviour
         _state.PlayerLostHpThisTurn = false;
         _state.CardsPlayedThisTurn = 0;
         _state.AmmoSpentThisTurn = 0;
+        _state.WeaponChangeLocked = false;
         _state.Player.ResetBlockGainHistory();
         _state.Player.ResetBlock();
 
@@ -1125,7 +1126,7 @@ public class BattleManager : MonoBehaviour
         _state.RemoveWeaponChangeCards(weapon);
         Debug.Log($"[BattleManager] 무기 사용 횟수 소진: {weapon.WeaponName} → 기본 무기로 복귀");
         OnWeaponDepleted?.Invoke(weapon);
-        if (_state.CurrentWeapon == weapon && _isInBattle) ChangePlayerWeapon(RunLoadout.Usable);
+        if (_state.CurrentWeapon == weapon && _isInBattle) _state.ChangePlayerWeapon(RunLoadout.Usable, forced: true); // 소진은 변경 금지 중에도 바꾼다
         else NotifyHandChanged();
     }
 

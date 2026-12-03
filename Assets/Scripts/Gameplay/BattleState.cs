@@ -33,8 +33,17 @@ public class BattleState
 
     // 최대 탄약 = 무기 기본 + 무기고 강화 + 이번 전투 탄창 확장
     public int MaxAmmo => CurrentWeapon != null
-        ? CurrentWeapon.MaxAmmo + CurrentWeapon.MaxAmmoBonusAt(UpgradeLevelOf(CurrentWeapon)) + (_magazineBonuses.TryGetValue(CurrentWeapon, out int bonus) ? bonus : 0)
+        ? CurrentWeapon.MaxAmmo + CurrentWeapon.MaxAmmoBonusAt(UpgradeLevelOf(CurrentWeapon)) + (_magazineBonuses.TryGetValue(CurrentWeapon, out int bonus) ? bonus : 0) + _temporaryMagazine
         : 0;
+
+    // 다음 재장전까지만 유지되는 탄창 확장 (확장 탄창). 재장전 · 총기 전환 때 사라진다
+    private int _temporaryMagazine;
+    public void AddTemporaryMagazine(int amount)
+    {
+        if (CurrentWeapon == null || amount <= 0) return;
+        _temporaryMagazine += amount;
+        Ammo += amount;
+    }
 
     // 탄약을 쓰는 공격의 타격마다 더하는 피해 (한방형 무기의 무기고 강화)
     public int ShotDamageBonus => CurrentWeapon != null ? CurrentWeapon.ShotDamageBonusAt(UpgradeLevelOf(CurrentWeapon)) : 0;
@@ -166,6 +175,7 @@ public class BattleState
     public bool ReloadAmmo(bool byCard = false)
     {
         if (Player == null || CurrentWeapon == null) return false;
+        _temporaryMagazine = 0; // 다음 재장전까지인 탄창 확장은 여기서 끝난다
         int partial = byCard ? CurrentWeapon.ReloadAmount : 0;
         Ammo = partial > 0 ? System.Math.Max(Ammo, System.Math.Min(Ammo + partial, MaxAmmo)) : MaxAmmo;
         FirstAmmoUseAvailable = true;
@@ -195,10 +205,16 @@ public class BattleState
     // ── 무기 장착: 무기를 바꾸는 유일한 길 ──
     // 전투 시작 · 전환 카드 · 충전식 무기 소진 · 카드 미리보기가 모두 이 함수를 지난다.
     // 순서: 무기 설정 → 조정간 단발 → 사격 · 재장전 카드 교체 → 가득 재장전 → (플레이어 턴이면) 조정간 카드 → 알림
-    public bool ChangePlayerWeapon(WeaponData weapon)
+    // 이번 턴 동안 총기 변경 금지 (LockWeaponChangeEffect — 퀵 스왑). 플레이어 턴 시작에 BattleManager가 푼다
+    public bool WeaponChangeLocked;
+
+    public bool ChangePlayerWeapon(WeaponData weapon, bool forced = false)
     {
         if (Player == null || weapon == null || weapon.ShootingCard == null)
             return false;
+
+        // 변경 금지 중에는 카드로 총기를 바꿀 수 없다. 충전식 무기 소진 같은 강제 전환(forced)은 통과한다
+        if (WeaponChangeLocked && !forced) return false;
 
         // 이미 든 총기로의 전환은 아무 일도 하지 않는다(재장전 없음). 재장전은 재장전 효과로만 한다.
         if (CurrentWeapon == weapon) return false;

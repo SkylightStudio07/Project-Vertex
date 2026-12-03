@@ -79,6 +79,9 @@ public static class EffectRunner
                 case ChangeWeaponEffect change:
                     context.State?.ChangePlayerWeapon(change.weapon); // 미리보기 사본: 실제 장착과 같은 함수, 탄약 값만 바뀐다
                     break;
+                case TemporaryMagazineEffect extend when context.State != null:
+                    context.State.AddTemporaryMagazine(extend.amount);
+                    break;
                 case AddAmmoEffect gain when context.State != null:
                     context.State.GainAmmo(gain.amount + gain.scaling.Evaluate(context));
                     break;

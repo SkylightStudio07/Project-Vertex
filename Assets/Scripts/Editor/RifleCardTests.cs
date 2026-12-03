@@ -267,6 +267,60 @@ public class RifleCardTests
         Assert.That(_state.Player.Block, Is.Zero);
     }
 
+    // ── 설명과 효과가 어긋나 있던 권총 카드 (같은 전투 준비를 쓰므로 여기에 둔다) ──
+
+    // 퀵 스왑: 권총으로 바꾼 뒤 이번 턴에는 카드로 총기를 바꿀 수 없다
+    [Test]
+    public void QuickSwapLocksWeaponChangeForTheTurn()
+    {
+        var pistol = Weapon("권총"); var rifle = Weapon("돌격소총");
+        Play("일반/스킬/퀵 스왑");
+        Assert.That(_state.CurrentWeapon, Is.SameAs(pistol));
+        Assert.That(_state.WeaponChangeLocked, Is.True);
+
+        Play(RifleSwap);
+        Assert.That(_state.CurrentWeapon, Is.SameAs(pistol), "변경 금지 중에는 전환 카드로 바뀌지 않는다");
+        Assert.That(_state.ChangePlayerWeapon(rifle, forced: true), Is.True, "소진 같은 강제 전환은 통과한다");
+
+        _state.ChangePlayerWeapon(pistol, forced: true);
+        _state.WeaponChangeLocked = false; // 다음 플레이어 턴 시작 (BattleManager)
+        Play(RifleSwap);
+        Assert.That(_state.CurrentWeapon, Is.SameAs(rifle));
+    }
+
+    // 확장 탄창: 재장전하고, 다음 재장전까지 최대 탄약 +1
+    [Test]
+    public void ExtendedMagazineLastsUntilNextReload()
+    {
+        int max = _state.MaxAmmo;
+        _state.Ammo = 1;
+        var card = Card("일반/스킬/확장 탄창");
+        int bonus = Effect<TemporaryMagazineEffect>(card).amount;
+        Play(card);
+        Assert.That(_state.MaxAmmo, Is.EqualTo(max + bonus));
+        Assert.That(_state.Ammo, Is.EqualTo(max + bonus));
+
+        _state.Ammo = 0;
+        _state.ReloadAmmo();
+        Assert.That(_state.MaxAmmo, Is.EqualTo(max), "다음 재장전에서 끝난다");
+        Assert.That(_state.Ammo, Is.EqualTo(max));
+
+        Play(Card("일반/스킬/확장 탄창"));
+        _state.ChangePlayerWeapon(Weapon("권총"));
+        Assert.That(_state.Ammo, Is.EqualTo(_state.MaxAmmo), "총기를 바꾸면 사라진다");
+        Assert.That(_state.MaxAmmo, Is.EqualTo(Weapon("권총").MaxAmmo));
+    }
+
+    // 약실 확인: 설명의 숫자가 실제 수치(강화 전후)와 같다
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ChamberCheckDescriptionMatchesBonus(bool upgraded)
+    {
+        var card = Card("일반/스킬/약실 확인", upgraded);
+        int potency = Effect<ApplyStatusEffect>(card).potency;
+        Assert.That(card.GetDescription(upgraded), Does.Contain($"피해가 {potency} 증가"));
+    }
+
     // 이슈 #81: 조정간 카드가 손패 한도(10장)를 넘기면 안 된다
     [Test]
     public void TurnStartDrawLeavesRoomForFireSelector()

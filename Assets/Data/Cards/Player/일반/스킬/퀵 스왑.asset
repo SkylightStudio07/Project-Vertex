@@ -18,6 +18,7 @@ MonoBehaviour:
   cardRarity: 0
   cardOwner: 0
   isWeaponShootingCard: 0
+  isWeaponReloadCard: 0
   cardDescription: "\uAD8C\uCD1D\uC73C\uB85C \uC804\uD658\uD569\uB2C8\uB2E4. \uCE74\uB4DC\uB97C
     {1.count}\uC7A5 \uBF51\uC2B5\uB2C8\uB2E4. \uC774\uBC88 \uD134 \uB3D9\uC548 \uCD1D\uAE30\uB97C
     \uBCC0\uACBD\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
@@ -35,6 +36,7 @@ MonoBehaviour:
     effects:
     - rid: 8172648628664926226
     - rid: 8172648628664926227
+    - rid: 712137253742444743
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
@@ -48,6 +50,7 @@ MonoBehaviour:
     effects:
     - rid: 8172648628664926228
     - rid: 8172648628664926229
+    - rid: 712137253742444744
     isExhaust: 0
     isEthereal: 0
     isInnate: 0
@@ -59,6 +62,12 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 712137253742444743
+      type: {class: LockWeaponChangeEffect, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 712137253742444744
+      type: {class: LockWeaponChangeEffect, ns: , asm: Assembly-CSharp}
+      data: 
     - rid: 8172648628664926226
       type: {class: ChangeWeaponEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -67,6 +76,13 @@ MonoBehaviour:
       type: {class: DrawEffect, ns: , asm: Assembly-CSharp}
       data:
         count: 2
+        scaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
     - rid: 8172648628664926228
       type: {class: ChangeWeaponEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -75,3 +91,10 @@ MonoBehaviour:
       type: {class: DrawEffect, ns: , asm: Assembly-CSharp}
       data:
         count: 3
+        scaling:
+          source: 0
+          target: 0
+          status: {fileID: 0}
+          multiplier: 0
+          flatBonus: 0
+          percent: 0
