@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // 출정 준비(메뉴 01) 화면 내용: 선택 무기(그림 · 수치) · 무기 칸 4개 · 시작 덱 줄 · 특전 카드 · 진행 중 의뢰.
 // 출정·닫기는 TentInteractionHandler가 맡고, 이 컴포넌트는 보여 주기만 한다. 아트: ArtDirection/LoadoutMockup (v3, layout.json 1920×1080)
-// 선택 무기는 런 무기(RunLoadout)를 읽는다. 고르는 기능은 아직 없어 카탈로그 기본 무기(권총)다. 다른 무기는 아티팩트 해금 표시만.
+// 선택 무기는 런 무기(RunLoadout)를 읽는다. 칸을 누르면 시작 무기가 바뀐다 (RunLoadout.Choose). 그 총기로 바꾸는 카드를 한 번이라도 얻어야 풀린다 (WeaponUnlocks) — 잠긴 칸은 자물쇠 표시.
 public class LoadoutView : MonoBehaviour
 {
     // 무기 칸. 씬에는 칸(UI)만 놓여 있고, 무기는 카탈로그에서 "로비 표시"가 켜진 것을 순서대로 채운다.
@@ -61,11 +61,27 @@ public class LoadoutView : MonoBehaviour
     {
         rowTemplate.gameObject.SetActive(false);
         AssignSlots();
+        foreach (var slot in slots)
+        {
+            if (slot.frame == null) continue;
+            var button = slot.frame.GetComponent<Button>();
+            if (button == null) button = slot.frame.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            var picked = slot;
+            button.onClick.AddListener(() => Pick(picked));
+        }
         if (armoryLink != null) armoryLink.onClick.AddListener(() =>
         {
             if (closeButton != null) closeButton.onClick.Invoke();
             if (armoryMenuButton != null && armoryMenuButton.interactable) armoryMenuButton.onClick.Invoke();
         });
+    }
+
+    // 칸을 누르면 그 무기를 시작 무기로 고른다. 잠긴 무기(전환 카드를 아직 얻지 못함)는 고를 수 없다
+    private void Pick(Slot slot)
+    {
+        if (slot.weapon == null || !RunLoadout.Choose(slot.weapon)) return;
+        RefreshWeapon();
     }
 
     private bool _slotsAssigned;
@@ -108,7 +124,7 @@ public class LoadoutView : MonoBehaviour
         {
             int level = WeaponUpgrades.GetLevel(w);
             weaponName.text = w.WeaponName;
-            weaponSubtitle.text = "기본 시작 무기";
+            weaponSubtitle.text = w == WeaponCatalog.Default ? "기본 시작 무기" : "시작 무기";
             ammoValue.text = (w.MaxAmmo + w.MaxAmmoBonusAt(level)).ToString();
             int shot = w.ShotDamageBonusAt(level);
             shotValue.text = shot > 0 ? $"+{shot}" : "+0";
@@ -122,7 +138,7 @@ public class LoadoutView : MonoBehaviour
         {
             bool empty = s.weapon == null;
             bool selected = !empty && s.weapon == w;
-            bool locked = !empty && !selected;
+            bool locked = !empty && !WeaponUnlocks.IsUnlocked(s.weapon);
             s.frame.sprite = empty ? slotEmpty : selected ? slotSelected : locked ? slotLocked : slotNormal;
             s.artImage.gameObject.SetActive(!empty);
             if (!empty) { s.artImage.sprite = s.weapon.LobbyArtDark; s.artImage.color = locked ? new Color(1f, 1f, 1f, 0.55f) : Color.white; }
@@ -134,7 +150,7 @@ public class LoadoutView : MonoBehaviour
                 s.nameText.alignment = selected ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft;
             }
             if (s.lockIcon != null) s.lockIcon.SetActive(locked);
-            if (s.costRoot != null) s.costRoot.SetActive(locked);
+            if (s.costRoot != null) s.costRoot.SetActive(false); // 해금은 비용이 아니라 전환 카드 첫 획득으로 풀린다 (WeaponUnlocks)
             if (s.costText != null) s.costText.text = "1";
         }
     }

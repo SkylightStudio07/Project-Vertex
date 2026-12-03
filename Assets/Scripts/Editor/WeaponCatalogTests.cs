@@ -120,5 +120,38 @@ public class WeaponCatalogTests
         Assert.That(problems, Is.Empty, string.Join("\n", problems));
     }
 
+    // 시작 무기 해금: 로비에 나오는 무기는 그 총기로 바꾸는 카드를 런에서 얻을 길이 있어야 풀 수 있다.
+    // 얻는 길은 전투 보상 풀과 이벤트(레일건은 밀수꾼 이벤트에서만 나온다) 두 가지다.
+    [Test]
+    public void EveryLobbyWeaponCanBeUnlockedByACard()
+    {
+        var pool = AssetDatabase.LoadAssetAtPath<PlayerRewardPoolSO>("Assets/Data/Reward/PlayerRewardPool.asset");
+        Assert.That(pool, Is.Not.Null);
+        var obtainable = new HashSet<CardData>();
+        foreach (var list in new[] { pool.commonCards, pool.rareCards, pool.uniqueCards })
+            obtainable.UnionWith(list);
+
+        var events = AssetDatabase.FindAssets("", new[] { "Assets/Data/Events" }).Select(AssetDatabase.GUIDToAssetPath).ToArray();
+        foreach (var path in AssetDatabase.GetDependencies(events, true))
+            if (AssetDatabase.LoadAssetAtPath<CardData>(path) is CardData card) obtainable.Add(card);
+
+        var reachable = new HashSet<WeaponData>();
+        foreach (var card in obtainable) reachable.UnionWith(WeaponUnlocks.WeaponsSwitchedBy(card));
+
+        var stuck = WeaponCatalog.ForLobby().Where(w => w != WeaponCatalog.Default && !reachable.Contains(w)).Select(Name);
+        Assert.That(stuck, Is.Empty, "전환 카드를 얻을 길이 없어 영영 잠겨 있는 무기");
+    }
+
+    [Test]
+    public void SwitchCardsNameTheirWeapon()
+    {
+        var rifle = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/돌격소총.asset");
+        var swap = AssetDatabase.LoadAssetAtPath<CardData>("Assets/Data/Cards/Player/일반/스킬/소총 전환.asset");
+        Assert.That(WeaponUnlocks.WeaponsSwitchedBy(swap), Is.EquivalentTo(new[] { rifle }));
+        var plain = AssetDatabase.LoadAssetAtPath<CardData>("Assets/Data/Cards/Player/일반/공격/일점사.asset");
+        Assert.That(WeaponUnlocks.WeaponsSwitchedBy(plain), Is.Empty);
+        Assert.That(WeaponUnlocks.IsUnlocked(WeaponCatalog.Default), Is.True, "기본 무기는 처음부터 풀려 있다");
+    }
+
     private static string Name(WeaponData weapon) => weapon != null ? weapon.name : "(null)";
 }

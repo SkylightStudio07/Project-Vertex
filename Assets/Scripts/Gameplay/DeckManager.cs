@@ -124,7 +124,12 @@ public class DeckManager : MonoBehaviour
 
         var instance = CopyForRun(card);
         PlayerDeck.Add(instance);
-        if (!TrainingSession.IsActive) PlayerRecord.AddObtainedCard(card); // 한 번이라도 얻은 카드 (훈련장 덱 구성)
+        if (!TrainingSession.IsActive)
+        {
+            PlayerRecord.AddObtainedCard(card); // 한 번이라도 얻은 카드 (훈련장 덱 구성)
+            foreach (var weapon in WeaponUnlocks.UnlockFromCard(card)) // 전환 카드를 처음 얻으면 그 총기가 시작 무기로 풀린다
+                Debug.Log($"[시작 무기 해금] {weapon.WeaponName}");
+        }
         RunStats.AddCard(); // 결과 화면 '획득 카드'
         Debug.Log("플레이어 덱에 카드 추가완료.");
         return instance;

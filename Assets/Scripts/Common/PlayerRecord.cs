@@ -36,6 +36,8 @@ public static class PlayerRecord
         public List<string> obtainedCards = new();
         public List<CoopEntry> coop = new();
         public List<CountEntry> weaponUpgrades = new();
+        public List<string> unlockedWeapons = new(); // 시작 무기로 고를 수 있게 풀린 무기 (WeaponUnlocks)
+        public string startWeapon;                   // 출정 준비에서 고른 시작 무기 (RunLoadout)
         public List<string> obtainedItems = new();
         public List<RunEntry> runs = new(); // 오래된 것부터
     }
@@ -174,6 +176,31 @@ public static class PlayerRecord
         var entry = Data.weaponUpgrades.Find(e => e.id == key);
         if (entry == null) Data.weaponUpgrades.Add(entry = new CountEntry { id = key });
         entry.count = Mathf.Max(0, level);
+        Save();
+    }
+
+    // ── 시작 무기 해금 · 선택 ──
+    public static bool IsWeaponUnlocked(WeaponData weapon)
+    {
+        string key = KeyOf(weapon);
+        return key != null && Data.unlockedWeapons.Contains(key);
+    }
+
+    // 새로 풀렸으면 true
+    public static bool UnlockWeapon(WeaponData weapon)
+    {
+        string key = KeyOf(weapon);
+        if (key == null || Data.unlockedWeapons.Contains(key)) return false;
+        Data.unlockedWeapons.Add(key);
+        Save();
+        return true;
+    }
+
+    public static string StartWeaponKey => Data.startWeapon;
+
+    public static void SetStartWeapon(WeaponData weapon)
+    {
+        Data.startWeapon = KeyOf(weapon);
         Save();
     }
 

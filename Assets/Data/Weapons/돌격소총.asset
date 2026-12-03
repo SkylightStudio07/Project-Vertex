@@ -31,12 +31,12 @@ MonoBehaviour:
     sequence: 0
     beamKind: 
   showInTraining: 1
-  showInLobby: 0
-  lobbyArtLight: {fileID: 0}
-  lobbyArtDark: {fileID: 0}
-  blueprintSpec: 
-  blueprintLength: 
-  blueprintHeight: 
+  showInLobby: 1
+  lobbyArtLight: {fileID: 21300000, guid: 20020e57e10e8474d994e14af90fac87, type: 3}
+  lobbyArtDark: {fileID: 21300000, guid: 733677643fa681343800981bc89567c5, type: 3}
+  blueprintSpec: "CAL 5.56\xD745   \xB7   MAG 6\nSEMI / BURST"
+  blueprintLength: 846 mm
+  blueprintHeight: 380 mm
   upgradeType: 0
   upgradeValues: 
   upgradeCosts: 
