@@ -21116,6 +21116,8 @@ MonoBehaviour:
   confirmButton: {fileID: 225067921}
   cancelButton: {fileID: 1012451626}
   confirmLabelText: {fileID: 1051807123}
+  showUpgradeVersionButton: {fileID: 397465931}
+  showUpgradeVersionLabel: {fileID: 344587996}
   useV3Buttons: 1
   v3ButtonScale: 0.8
 --- !u!1 &621897467
@@ -44459,7 +44461,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1365774079
 RectTransform:
   m_ObjectHideFlags: 0

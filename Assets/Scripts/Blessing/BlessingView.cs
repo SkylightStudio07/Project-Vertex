@@ -710,11 +710,19 @@ public class BlessingView : MonoBehaviour
             {
                 if (CardDetailView.Instance != null)
                 {
+                    // 강화 후 모습을 미리 보여주고, 토글로 강화 전과 비교할 수 있게 원본도 넘긴다.
+                    // 미리보기는 복사본이라 원본(덱 카드)은 확인 전까지 그대로다.
+                    var preview = Instantiate(card);
+                    preview.isUpgraded = true;
+
                     CardDetailView.Instance.ShowWithConfirmation(
-                        card,
+                        preview,
                         "강화",
+                        onCancel: () => Destroy(preview),
+                        beforeUpgrade: card,
                         onConfirm: () =>
                         {
+                            Destroy(preview);
                             CardActionFx.Upgrade(card, () =>
                             {
                                 card.isUpgraded = true;

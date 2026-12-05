@@ -277,7 +277,8 @@ public class RestView : MonoBehaviour
         CardDetailView.Instance.ShowWithConfirmation(
             preview, "강화",
             onConfirm: () => { Destroy(preview); ApplyUpgrade(card); },
-            onCancel:  () => Destroy(preview));
+            onCancel:  () => Destroy(preview),
+            beforeUpgrade: card);
     }
 
     private void ApplyUpgrade(CardData card)

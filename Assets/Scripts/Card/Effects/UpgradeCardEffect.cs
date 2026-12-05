@@ -25,7 +25,8 @@ public class UpgradeCardEffect : DeckCardSelectEffect
         CardDetailView.Instance.ShowWithConfirmation(
             preview, Verb,
             onConfirm: () => { UnityEngine.Object.Destroy(preview); onConfirm(); },
-            onCancel:  () => UnityEngine.Object.Destroy(preview));
+            onCancel:  () => UnityEngine.Object.Destroy(preview),
+            beforeUpgrade: card);
     }
 
     // 망치 연출 — 두 번째 망치질 순간 실제로 강화된다.
